@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maksym Aldia, QA Engineer</title>
+<meta name="description" content="Step into my 3D room: projects, skills and six real bug reports. Click any object.">
+<link rel="canonical" href="https://maksymaldia.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#231a35">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maksymaldia.github.io/">
+<meta property="og:title" content="Maksym Aldia, QA Engineer">
+<meta property="og:description" content="Step into my 3D room: projects, skills and six real bug reports. Click any object.">
+<meta property="og:image" content="https://maksymaldia.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root{--plum:#231a35;--deep:#171126;--cream:#fff1df;--coral:#ff7d5c;--soft:#cdbfd6;--line:#4b3c63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);color-scheme:dark;font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+#stage{position:fixed;inset:0;touch-action:pan-y}
+#stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .9s}
+.ready #stage canvas{opacity:1}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:24px;transition:opacity .5s;pointer-events:none}
+#wait b{font:600 clamp(24px,5vw,40px)/1.1 Unbounded,sans-serif}
+.ready #wait,.plain #wait{opacity:0}
+
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 20px;z-index:3;background:linear-gradient(#171126d9,#17112600)}
+header>b{font:600 16px/1.2 Unbounded,sans-serif;margin-right:auto;white-space:nowrap}
+nav{display:flex;gap:2px}
+nav a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:500;white-space:nowrap;min-height:44px}
+nav a:hover{background:#ffffff1f}
+nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
+#mode{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--coral);color:#2a0f0a;font-weight:600;white-space:nowrap}
+
+#lang{display:flex;gap:2px;margin:0 4px;border-radius:10px;background:#171126b3}
+#lang button{width:42px;height:44px;padding:0;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px}
+#lang button:hover{background:#ffffff1f}
+#lang button[aria-pressed=true]{background:var(--cream);color:var(--deep)}
+
+#spots button{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;z-index:2;transition:opacity .3s}
+#spots button::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 5px #fff1df40;transition:transform .2s}
+#spots button:hover::before,#spots .on::before{transform:scale(1.25)}
+#spots span{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);padding:5px 12px;border-radius:9px;background:var(--cream);color:var(--deep);font-size:15px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+#spots button:hover span,#spots .on span,#spots button:focus-visible span{opacity:1}
+.open #spots button{opacity:0;pointer-events:none}
+
+#hint{position:fixed;left:20px;bottom:18px;z-index:2;margin:0;font-size:15px;color:var(--cream);text-shadow:0 1px 6px #000a;transition:opacity .3s}
+.swipe{display:none}
+.open #hint{opacity:0}
+
+#panel{position:fixed;z-index:4;right:0;top:0;bottom:0;width:min(440px,46vw);padding:28px 32px 32px;background:var(--plum);overflow-y:auto;transform:translateX(102%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
+.open #panel{transform:none;visibility:visible;transition-delay:0s}
+#close{display:block;margin:0 -8px 12px auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:500}
+#close:hover{background:#ffffff14}
+
+.open #mode{display:none}
+@media(min-width:701px){.open header{right:min(440px,46vw)}}
+@media(max-width:1400px){.open nav{display:none}}
+@media(max-width:1240px){nav a{padding:10px 8px}}
+
+.sec h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+.sec p{margin:0 0 16px;max-width:62ch}
+.sec dl{margin:0}
+.sec dt{font-weight:600;font-size:18px;padding-top:14px;border-top:1px solid var(--line)}
+.sec dd{margin:2px 0 14px;color:var(--soft);max-width:62ch}
+.sec a{display:inline-block;padding:6px 0;color:var(--coral);text-underline-offset:4px;overflow-wrap:anywhere}
+.sec summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--coral);font-weight:500;cursor:pointer;list-style:none}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sec details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.sec details p{margin:0 0 12px;color:var(--cream)}
+.sec details b{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+#plain .face{display:block;width:120px;height:120px;border-radius:50%;margin-bottom:20px}
+
+#plain{display:none;height:100%;overflow-y:auto;padding:96px max(5vw,16px) 64px}
+.plain #plain{display:block}
+.plain #stage,.plain #spots,.plain #hint,.plain #panel{display:none}
+.plain header{background:var(--deep)}
+#plain>div{max-width:1100px;margin:auto}
+#plain h1{font-size:clamp(32px,5.4vw,52px);margin-bottom:14px}
+#plain .lead{font-size:19px;max-width:46ch;margin:0 0 44px}
+#plain .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:44px 56px}
+
+@media(max-width:1000px){
+ nav{position:fixed;left:0;right:0;bottom:0;padding:8px 12px 12px;overflow-x:auto;background:linear-gradient(#17112600,#171126e6 40%);scrollbar-width:none}
+ nav a{flex:none;padding:10px 12px;background:#231a35d9}
+ .plain nav{background:var(--deep)}
+ .open nav{display:none}
+ #hint{bottom:78px}
+ .swipe{display:inline}
+ #plain{padding-bottom:110px}
+}
+@media(max-width:700px){
+ header{padding:12px;gap:4px}
+ header>b{font-size:14px}
+ #lang{margin:0}
+ #lang button{width:36px}
+ #mode{padding:0 12px}
+ #panel{top:auto;left:0;width:auto;height:56%;padding:14px 20px 28px;border-radius:20px 20px 0 0;transform:translateY(102%)}
+ #close{margin-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <b>Maksym Aldia</b>
+ <nav aria-label="Sections"></nav>
+ <div id="lang" role="group"></div>
+ <button id="mode" type="button">Text</button>
+</header>
+
+<div id="wait"><b>Maksym Aldia</b><span></span></div>
+<div id="stage"></div>
+<div id="spots"></div>
+<p id="hint"><span></span><span class="swipe"></span>.</p>
+<aside id="panel" aria-live="polite"><button id="close" type="button"></button><div class="sec"></div></aside>
+
+<main id="plain"><div>
+ <img class="face" src="room/photo.webp" width="120" height="120" loading="lazy" alt="">
+ <h1>Maksym Aldia</h1>
+ <p class="lead"></p>
+ <div class="grid">
+ </div>
+</div></main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+/* Все тексты сайта на трёх языках. После правки запустить assemble.py */
+const TEXTS = {
+  uk: {
+    ui: {
+      report: "Баг-репорт",
+      title: "Maksym Aldia, QA-інженер",
+      lead: "QA-інженер. Перевіряю сайти й застосунки та знаходжу не лише баг, а й його причину.",
+      nav: "Розділи",
+      language: "Мова",
+      text: "Текст",
+      textHint: "Відкрити текстову версію",
+      room: "3D",
+      roomHint: "Повернутися до 3D-кімнати",
+      close: "Назад до кімнати",
+      hint: "Натисніть на будь-який предмет",
+      swipe: ", кімнату можна рухати вбік",
+      lights: "Вмикаю світло в кімнаті…",
+      loading: "Розставляю речі…",
+      mb: "МБ",
+      photo: "Фото: Maksym Aldia",
+    },
+    sections: {
+      about: { name: "Про мене",
+        intro: [
+          "Я QA-інженер. Близько двох років перевіряю комерційні веб- і мобільні продукти: CRM, корпоративні портали, інтернет-магазини.",
+          "Не зупиняюся на «не працює». Дивлюся запити, відповіді API, базу даних і логи, доки не знайду причину. Тому розробникам простіше виправляти баги за моїми описами.",
+        ],
+        items: [
+          ["Місто і формат", "Одеса, Україна. Працюю віддалено"],
+          ["Освіта", "Одеська політехніка, магістр економічної кібернетики, 2022"],
+          ["Сертифікат", "Claude Certified Developer – Foundations, Anthropic, 2026"],
+          ["До тестування", "Був фронтенд-розробником. Це допомагає бачити, що відбувається за інтерфейсом"],
+        ] },
+      projects: { name: "Проєкти",
+        intro: [
+          "Комерційні продукти закриті, тому без назв.",
+        ],
+        items: [
+          ["CRM-система", "Розрахунки показників, автодозвон, логістика, права доступу, звіти. Звіряю цифри на екрані з формулою, API та базою"],
+          ["Корпоративний портал", "Внутрішній сайт компанії: функціональне та інтеграційне тестування"],
+          ["Інтернет-магазин", "Каталог, кошик, адреса доставки, бонусний баланс та адмінка. На комп’ютері й у мобільній версії, зі звіркою за макетом"],
+          ["Мінізастосунок у Telegram", "Підписки, разові покупки, повернення з оплати, історія покупок. Перевіряю як користувач і звіряю з базою даних"],
+          ["Сайт нерухомості", "Каталог об’єктів, фільтри, cookie-банер, швидкість завантаження фото"],
+          ["Застосунок для керування домом", "Мобільний застосунок: функції, регрес та інтерфейс"],
+        ] },
+      experience: { name: "Досвід",
+        intro: [
+          "Зверху найсвіжіше.",
+        ],
+        items: [
+          ["One Source, QA-інженер", "Квітень 2026 – зараз. CRM, корпоративний портал та інтернет-магазин. Шукаю причини багів через DevTools, API і базу, повторно перевіряю виправлення безпеки"],
+          ["Ampersand IT, QA-інженер", "Лютий 2025 – березень 2026. Мобільний застосунок для керування домом. Баг-репорти, чеклісти й тест-кейси"],
+          ["GoIT, курс ручного тестування", "Липень 2024 – лютий 2025. Тест-дизайн, Postman, основи SQL"],
+          ["Hyperoom, фронтенд-розробник", "Лютий 2021 – січень 2022. React і JavaScript"],
+        ] },
+      services: { name: "Що вмію",
+        intro: [
+          "З чим до мене можна прийти.",
+        ],
+        items: [
+          ["Перевірити продукт руками", "Функціональне, регресійне та інтеграційне тестування"],
+          ["Перевірити API і дані", "Postman, Swagger, DevTools, SQL"],
+          ["Повторно перевірити безпеку", "Права доступу, авторизація, обмеження кількості запитів"],
+          ["Перевірити інтеграції та функції зі ШІ", "Сторонні сервіси й усе, що відповідає не за шаблоном"],
+          ["Навести лад у документації", "Чеклісти, тест-кейси, приймання за вимогами"],
+          ["Автотести", "Опановую на практиці: Playwright і pytest, Page Object"],
+        ] },
+      bugs: { name: "Банка з багами",
+        intro: [
+          "Справжні баги з моєї роботи, без назв продуктів. Кожен можна розгорнути й прочитати баг-репорт.",
+        ],
+        items: [
+          ["Захист, який не пускав замовлення", "У магазині не оформлювалося жодне замовлення: заважав захист від подвійних замовлень.", [
+            ["Кроки", "Покласти товар у кошик, заповнити адресу й натиснути «Оформити»"],
+            ["Факт", "«Не вдалося оформити замовлення». У Network лише попередній запит OPTIONS зі статусом 400, самого замовлення немає"],
+            ["Очікувалося", "Замовлення створюється, кошти резервуються"],
+            ["Причина", "Сайт додавав заголовок Idempotency-Key, а сервер не дозволив його в CORS. Браузер зупиняв запит ще до відправлення"],
+            ["Як перевірив", "Той самий запит без заголовка дійшов до сервера. Після виправлення оформив шість замовлень, скасував їх, і баланс повернувся"],
+          ]],
+          ["152 поля замість шести", "Пошук замовлення показував шість колонок, а сервер надсилав замовлення повністю: телефон, адресу, пошту клієнта.", [
+            ["Кроки", "Увійти співробітником без доступу до карток замовлень, знайти замовлення, відкрити відповідь сервера в DevTools"],
+            ["Факт", "У відповіді 152 поля, серед них телефон, адреса й пошта, яких на екрані немає"],
+            ["Очікувалося", "Надходять лише поля, які видно в таблиці"],
+            ["Причина", "Сервер віддавав повне замовлення і сподівався, що інтерфейс сховає зайве"],
+            ["Як перевірив", "Після виправлення надходить 8 полів. Заразом помітив, що з таблиці зникло ім’я клієнта"],
+          ]],
+          ["Замовлення, списане двічі", "Баланс правильний, а історія операцій показує подвійне списання.", [
+            ["Кроки", "Оформити замовлення, провести його до оплати, відкрити історію операцій"],
+            ["Факт", "За замовленням два рядки: резерв −9 900 й оплата −9 900. Після повернення в історії мінус 20 246 замість нуля"],
+            ["Очікувалося", "Після оплати рядок резерву зникає"],
+            ["Причина", "Резерв не прибирали зі списку, коли він ставав оплатою"],
+            ["Як перевірив", "Склав усі рядки: вийшло 29 954 при балансі 100 100. Після виправлення провів замовлення від створення до скасування: рядки й лічильники зійшлися"],
+          ]],
+          ["Черга на ім’я undefined", "Коли зникала мережа, запис про роботу із заявкою губився назавжди, хоча мав надіслатися пізніше.", [
+            ["Кроки", "Відкрити заявку, вимкнути мережу, піти зі сторінки, увімкнути мережу й оновити CRM"],
+            ["Факт", "Запису в журналі немає ні одразу, ні після оновлення"],
+            ["Очікувалося", "Коли мережа повернулася, запис надсилається зі справжнім часом"],
+            ["Причина", "Функція повторного надсилання є в коді, але її ніхто не викликає. Черга в браузері збережена під ключем «undefined»"],
+            ["Як перевірив", "Втрачений запис знайшов у сховищі браузера. Після виправлення він надсилається, щойно повертається мережа, один раз і з правильним часом"],
+          ]],
+          ["Вулиця, на яку не можна замовити", "На деяких справжніх вулицях замовлення неможливо було оформити: індекс обов’язковий, а вписати його не можна.", [
+            ["Кроки", "В адресі доставки вибрати з підказок вулицю невеликого міста без номера будинку й натиснути «Оформити»"],
+            ["Факт", "Індекс порожній, поле заблоковане, під ним помилка «Введіть індекс»"],
+            ["Очікувалося", "Якщо індекс не підставився, його можна ввести вручну"],
+            ["Причина", "Сервіс карт не завжди знає індекс вулиці без номера будинку, а поле заповнювалося лише з нього"],
+            ["Як перевірив", "Те саме знайшов у профілі та в адмінці. Тепер індекс, місто й країну можна вводити самому"],
+          ]],
+          ["81,50% замість 80,33%", "Показник країни не збігався з власною розбивкою в тій самій таблиці.", [
+            ["Кроки", "Відкрити історію показника й додати внески товарів за місяць"],
+            ["Факт", "Підсумок 81,50%, а сума внесків 80,33%"],
+            ["Очікувалося", "(2 × 78 + 1 × 85) / 3 = 80,33%"],
+            ["Причина", "Підсумок зберегли, коли в товарів було по одному замовленню. Надійшло ще одне, а перерахунку не було"],
+            ["Як перевірив", "Розробник підтвердив причину. Провів нове замовлення: підсумок і розбивка зійшлися"],
+          ]],
+        ] },
+      contacts: { name: "Контакти",
+        intro: [
+          "Напишіть, якщо треба щось перевірити.",
+        ],
+        items: [
+          ["Telegram", "<a href=\"https://t.me/Maksym534\" target=\"_blank\" rel=\"noopener\">@Maksym534</a>"],
+          ["LinkedIn", "<a href=\"https://www.linkedin.com/in/maksym-aldia-a742851b4/\" target=\"_blank\" rel=\"noopener\">linkedin.com/in/maksym-aldia-a742851b4</a>"],
+          ["Резюме", "<a href=\"Maksym-Aldia-QA-Engineer.pdf\" target=\"_blank\" rel=\"noopener\">Відкрити PDF</a>"],
+          ["Де я", "Одеса, Україна"],
+        ] },
+    },
+    room: {
+      tagline: ["Знаходжу не лише баг,", "а й його причину"],
+      button: "Мої проєкти",
+      check: "Перевірка сайту",
+      tests: ["Вхід і реєстрація", "Пошук у каталозі", "Кошик", "Оплата карткою", "Лист про замовлення", "Версія для телефона"],
+      bug: "баг",
+      ok: "ок",
+      shop: ["Кросівки", "Легкі, для міста", "У кошик"],
+      good: ["Працює", "Усі кроки пройдено", "Далі"],
+      broken: ["Доставка", "Оформити зам", "Адр"],
+      h0: ["Початок"],
+      h1: ["До цього"],
+      h2: ["Зараз"],
+      n0: ["Фронтенд,", "Hyperoom"],
+      n1: ["Курс QA", "у GoIT"],
+      n2: ["QA в", "Ampersand IT"],
+      n3: ["Мобільний", "застосунок"],
+      n4: ["QA в", "One Source"],
+      n5: ["Playwright", "і pytest"],
+      tag: ["Баги", "не випускати"],
+      keys: ["йцукенгшщзхї", "фівапролджє", "ячсмитьбю."],
+    },
+  },
+  en: {
+    ui: {
+      report: "Bug report",
+      title: "Maksym Aldia, QA Engineer",
+      lead: "QA Engineer. I test websites and apps, and I find the reason behind a bug, not just the bug.",
+      nav: "Sections",
+      language: "Language",
+      text: "Text",
+      textHint: "Open the text version",
+      room: "3D",
+      roomHint: "Back to the 3D room",
+      close: "Back to the room",
+      hint: "Click any object",
+      swipe: ", drag sideways to look around",
+      lights: "Turning on the lights…",
+      loading: "Setting up the room…",
+      mb: "MB",
+      photo: "Portrait of Maksym Aldia",
+    },
+    sections: {
+      about: { name: "About me",
+        intro: [
+          "I’m a QA Engineer with about two years of commercial experience testing web and mobile products: CRM systems, corporate portals and online stores.",
+          "I don’t stop at “it doesn’t work”. I go through network requests, API responses, the database and logs until I find the cause. That makes my bug reports easier for developers to act on.",
+        ],
+        items: [
+          ["Location", "Odesa, Ukraine. I work remotely"],
+          ["Education", "Odessa Polytechnic National University, Master’s degree in Economic Cybernetics, 2022"],
+          ["Certification", "Claude Certified Developer – Foundations, Anthropic, 2026"],
+          ["Before QA", "I was a frontend developer, which helps me see what happens behind the interface"],
+        ] },
+      projects: { name: "Projects",
+        intro: [
+          "These are private commercial products, so no names here.",
+        ],
+        items: [
+          ["CRM system", "Metric calculations, auto-dialer, logistics, access rights, reports. I check the numbers on screen against the formula, the API and the database"],
+          ["Corporate portal", "An internal company website: functional and integration testing"],
+          ["Online store", "Catalog, cart, delivery address, bonus balance and admin panel. Desktop and mobile, compared with the design"],
+          ["Telegram mini app", "Subscriptions, one-off purchases, returning from payment, purchase history. I test as a user and check the results in the database"],
+          ["Real estate website", "Property listings, filters, cookie banner, photo loading speed"],
+          ["Home management app", "A mobile app: functional, regression and UI testing"],
+        ] },
+      experience: { name: "Experience",
+        intro: [
+          "Most recent first.",
+        ],
+        items: [
+          ["QA Engineer, One Source", "April 2026 – present. CRM, corporate portal and online store. I trace bugs to their cause with DevTools, API and database checks, and retest security fixes"],
+          ["QA Engineer, Ampersand IT", "February 2025 – March 2026. Mobile home management app. Bug reports, checklists and test cases"],
+          ["Manual QA course, GoIT", "July 2024 – February 2025. Test design, Postman, SQL basics"],
+          ["Frontend Developer, Hyperoom", "February 2021 – January 2022. React and JavaScript"],
+        ] },
+      services: { name: "Skills",
+        intro: [
+          "What I can help you with.",
+        ],
+        items: [
+          ["Manual testing", "Functional, regression and integration testing"],
+          ["API and data checks", "Postman, Swagger, DevTools, SQL"],
+          ["Security retesting", "Access control, authorization, rate limiting"],
+          ["Integrations and AI features", "Third-party services and anything that doesn’t give the same answer twice"],
+          ["Test documentation", "Checklists, test cases, acceptance against requirements"],
+          ["Test automation", "Learning by building: Playwright and pytest with Page Object"],
+        ] },
+      bugs: { name: "Bug jar",
+        intro: [
+          "Real bugs from my work, without product names. Open any of them to read the bug report.",
+        ],
+        items: [
+          ["The safeguard that blocked every order", "Nobody could place an order in the store. The protection against duplicate orders got in the way.", [
+            ["Steps", "Add a product to the cart, fill in the address and click “Place order”"],
+            ["Actual", "“We couldn’t place the order.” Network shows only the preliminary OPTIONS request with status 400, and the order itself is never sent"],
+            ["Expected", "The order is created and the funds are reserved"],
+            ["Cause", "The site added an Idempotency-Key header that the server didn’t allow in CORS, so the browser stopped the request before sending it"],
+            ["How I checked", "The same request without the header reached the server. After the fix I placed six orders, cancelled them, and the balance came back"],
+          ]],
+          ["152 fields instead of six", "Order search showed six columns, but the server sent the whole order, including the customer’s phone, address and email.", [
+            ["Steps", "Log in as an employee without access to order cards, find an order, open the server response in DevTools"],
+            ["Actual", "The response has 152 fields, including the phone, address and email that never appear on screen"],
+            ["Expected", "Only the fields shown in the table are sent"],
+            ["Cause", "The server returned the full order and relied on the interface to hide the rest"],
+            ["How I checked", "After the fix, 8 fields are sent. I also noticed that the customer’s name had disappeared from the table"],
+          ]],
+          ["The order charged twice", "The balance was right, but the transaction history showed a double charge.", [
+            ["Steps", "Place an order, take it through to payment, open the transaction history"],
+            ["Actual", "Two lines for one order: hold −9,900 and payment −9,900. After a refund, the history shows −20,246 instead of zero"],
+            ["Expected", "The hold line disappears once the order is paid"],
+            ["Cause", "The hold stayed in the list after it turned into a payment"],
+            ["How I checked", "I added up every row: 29,954 against a balance of 100,100. After the fix I took an order from creation to cancellation, and the rows matched the counters"],
+          ]],
+          ["A queue named undefined", "If the network dropped, the record of work on an order was lost for good instead of being sent later.", [
+            ["Steps", "Open an order, go offline, leave the page, go back online and reload the CRM"],
+            ["Actual", "The log has no record, either right away or after reloading"],
+            ["Expected", "Once the network is back, the record is sent with its real time"],
+            ["Cause", "The resend function exists in the code, but nothing calls it. The queue is stored in the browser under the key “undefined”"],
+            ["How I checked", "I found the lost record in the browser storage. After the fix it is sent as soon as the network is back, once and with the right time"],
+          ]],
+          ["The street you can’t order to", "On some real streets an order could not be placed at all: the ZIP code was required, but the field was locked.", [
+            ["Steps", "In the delivery address, pick a small-town street from the suggestions, without a house number, and place the order"],
+            ["Actual", "ZIP code is empty and locked, with the error “ZIP code is required”"],
+            ["Expected", "If the ZIP code isn’t filled in automatically, you can type it"],
+            ["Cause", "The maps service doesn’t always know the ZIP code for a street without a house number, and the field had no other source"],
+            ["How I checked", "Found the same bug in the profile and the admin panel. ZIP code, city and country can now be typed in"],
+          ]],
+          ["81.50% instead of 80.33%", "A country’s target rate didn’t match its own breakdown in the same table.", [
+            ["Steps", "Open the rate history and add up each product’s share for the month"],
+            ["Actual", "The total says 81.50%, the shares add up to 80.33%"],
+            ["Expected", "(2 × 78 + 1 × 85) / 3 = 80.33%"],
+            ["Cause", "The total was saved when each product had one order. Another order came in and nothing was recalculated"],
+            ["How I checked", "The developer confirmed the cause. I ran a new order through, and the total matched the breakdown"],
+          ]],
+        ] },
+      contacts: { name: "Contact",
+        intro: [
+          "Write to me if you have something to test.",
+        ],
+        items: [
+          ["Telegram", "<a href=\"https://t.me/Maksym534\" target=\"_blank\" rel=\"noopener\">@Maksym534</a>"],
+          ["LinkedIn", "<a href=\"https://www.linkedin.com/in/maksym-aldia-a742851b4/\" target=\"_blank\" rel=\"noopener\">linkedin.com/in/maksym-aldia-a742851b4</a>"],
+          ["Resume", "<a href=\"Maksym-Aldia-QA-Engineer.pdf\" target=\"_blank\" rel=\"noopener\">Open the PDF</a>"],
+          ["Location", "Odesa, Ukraine"],
+        ] },
+    },
+    room: {
+      tagline: ["I find the bug", "and the reason behind it"],
+      button: "My projects",
+      check: "Site check",
+      tests: ["Sign-up and login", "Catalog search", "Cart", "Card payment", "Order email", "Mobile version"],
+      bug: "bug",
+      ok: "ok",
+      shop: ["Sneakers", "Light, for the city", "Add to cart"],
+      good: ["It works", "All steps passed", "Next"],
+      broken: ["Delivery", "Place your ord", "Addr"],
+      h0: ["Start"],
+      h1: ["Before"],
+      h2: ["Now"],
+      n0: ["Frontend", "at Hyperoom"],
+      n1: ["QA course", "at GoIT"],
+      n2: ["QA at", "Ampersand IT"],
+      n3: ["Mobile", "app"],
+      n4: ["QA at", "One Source"],
+      n5: ["Playwright", "and pytest"],
+      tag: ["Bugs", "do not release"],
+      keys: ["qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"],
+    },
+  },
+  ru: {
+    ui: {
+      report: "Баг-репорт",
+      title: "Maksym Aldia, QA-инженер",
+      lead: "QA-инженер. Проверяю сайты и приложения и нахожу не только баг, но и его причину.",
+      nav: "Разделы",
+      language: "Язык",
+      text: "Текст",
+      textHint: "Открыть текстовую версию",
+      room: "3D",
+      roomHint: "Вернуться в 3D-комнату",
+      close: "Назад в комнату",
+      hint: "Нажмите на любой предмет",
+      swipe: ", комнату можно двигать вбок",
+      lights: "Включаю свет в комнате…",
+      loading: "Расставляю вещи…",
+      mb: "МБ",
+      photo: "Фото: Maksym Aldia",
+    },
+    sections: {
+      about: { name: "Обо мне",
+        intro: [
+          "Я QA-инженер. Около двух лет проверяю коммерческие веб- и мобильные продукты: CRM, корпоративные порталы, интернет-магазины.",
+          "Не останавливаюсь на «не работает». Смотрю запросы, ответы API, базу данных и логи, пока не найду причину. Поэтому разработчикам проще чинить баги по моим описаниям.",
+        ],
+        items: [
+          ["Город и формат", "Одесса, Украина. Работаю удалённо"],
+          ["Образование", "Одесская политехника, магистр экономической кибернетики, 2022"],
+          ["Сертификат", "Claude Certified Developer – Foundations, Anthropic, 2026"],
+          ["До тестирования", "Был фронтенд-разработчиком. Это помогает видеть, что происходит за интерфейсом"],
+        ] },
+      projects: { name: "Проекты",
+        intro: [
+          "Коммерческие продукты закрытые, поэтому без названий.",
+        ],
+        items: [
+          ["CRM-система", "Расчёты показателей, автодозвон, логистика, права доступа, отчёты. Сверяю цифры на экране с формулой, API и базой"],
+          ["Корпоративный портал", "Внутренний сайт компании: функциональное и интеграционное тестирование"],
+          ["Интернет-магазин", "Каталог, корзина, адрес доставки, бонусный баланс и админка. На компьютере и в мобильной версии, со сверкой по макету"],
+          ["Мини-приложение в Telegram", "Подписки, разовые покупки, возврат из оплаты, история покупок. Проверяю как пользователь и сверяю с базой данных"],
+          ["Сайт недвижимости", "Каталог объектов, фильтры, cookie-баннер, скорость загрузки фото"],
+          ["Приложение для управления домом", "Мобильное приложение: функции, регресс и интерфейс"],
+        ] },
+      experience: { name: "Опыт",
+        intro: [
+          "Сверху самое свежее.",
+        ],
+        items: [
+          ["One Source, QA-инженер", "Апрель 2026 – сейчас. CRM, корпоративный портал и интернет-магазин. Ищу причины багов через DevTools, API и базу, перепроверяю исправления безопасности"],
+          ["Ampersand IT, QA-инженер", "Февраль 2025 – март 2026. Мобильное приложение для управления домом. Баг-репорты, чек-листы и тест-кейсы"],
+          ["GoIT, курс ручного тестирования", "Июль 2024 – февраль 2025. Тест-дизайн, Postman, основы SQL"],
+          ["Hyperoom, фронтенд-разработчик", "Февраль 2021 – январь 2022. React и JavaScript"],
+        ] },
+      services: { name: "Что умею",
+        intro: [
+          "С чем ко мне можно прийти.",
+        ],
+        items: [
+          ["Проверить продукт руками", "Функциональное, регрессионное и интеграционное тестирование"],
+          ["Проверить API и данные", "Postman, Swagger, DevTools, SQL"],
+          ["Перепроверить безопасность", "Права доступа, авторизация, ограничение числа запросов"],
+          ["Проверить интеграции и функции с ИИ", "Сторонние сервисы и всё, что отвечает не по шаблону"],
+          ["Навести порядок в документации", "Чек-листы, тест-кейсы, приёмка по требованиям"],
+          ["Автотесты", "Осваиваю на практике: Playwright и pytest, Page Object"],
+        ] },
+      bugs: { name: "Банка с багами",
+        intro: [
+          "Настоящие баги из моей работы, без названий продуктов. Каждый можно раскрыть и прочитать баг-репорт.",
+        ],
+        items: [
+          ["Защита, которая не пускала заказы", "В магазине не оформлялся ни один заказ: мешала защита от двойных заказов.", [
+            ["Шаги", "Положить товар в корзину, заполнить адрес и нажать «Оформить»"],
+            ["Факт", "«Не удалось оформить заказ». В Network только предварительный запрос OPTIONS со статусом 400, самого заказа нет"],
+            ["Ожидалось", "Заказ создаётся, средства резервируются"],
+            ["Причина", "Сайт добавлял заголовок Idempotency-Key, а сервер не разрешил его в CORS. Браузер останавливал запрос ещё до отправки"],
+            ["Как проверил", "Тот же запрос без заголовка дошёл до сервера. После исправления оформил шесть заказов, отменил их, и баланс вернулся"],
+          ]],
+          ["152 поля вместо шести", "Поиск заказа показывал шесть колонок, а сервер присылал заказ целиком: телефон, адрес, почту клиента.", [
+            ["Шаги", "Войти сотрудником без доступа к карточкам заказов, найти заказ, открыть ответ сервера в DevTools"],
+            ["Факт", "В ответе 152 поля, среди них телефон, адрес и почта, которых на экране нет"],
+            ["Ожидалось", "Приходят только поля, которые видны в таблице"],
+            ["Причина", "Сервер отдавал полный заказ и надеялся, что интерфейс спрячет лишнее"],
+            ["Как проверил", "После исправления приходит 8 полей. Заодно заметил, что из таблицы пропало имя клиента"],
+          ]],
+          ["Заказ, списанный дважды", "Баланс верный, а история операций показывает двойное списание.", [
+            ["Шаги", "Оформить заказ, провести его до оплаты, открыть историю операций"],
+            ["Факт", "По заказу две строки: резерв −9 900 и оплата −9 900. После возврата в истории минус 20 246 вместо нуля"],
+            ["Ожидалось", "После оплаты строка резерва исчезает"],
+            ["Причина", "Резерв не убирали из списка, когда он превращался в оплату"],
+            ["Как проверил", "Сложил все строки: вышло 29 954 при балансе 100 100. После исправления провёл заказ от создания до отмены: строки и счётчики сошлись"],
+          ]],
+          ["Очередь с именем undefined", "При обрыве сети запись о работе с заявкой терялась навсегда, хотя должна была отправиться позже.", [
+            ["Шаги", "Открыть заявку, отключить сеть, уйти со страницы, включить сеть и обновить CRM"],
+            ["Факт", "Записи в журнале нет ни сразу, ни после обновления"],
+            ["Ожидалось", "Когда сеть вернулась, запись отправляется с настоящим временем"],
+            ["Причина", "Функция повторной отправки есть в коде, но её никто не вызывает. Очередь в браузере сохранена под ключом «undefined»"],
+            ["Как проверил", "Потерянную запись нашёл в хранилище браузера. После исправления она отправляется, как только вернулась сеть, один раз и с правильным временем"],
+          ]],
+          ["Улица, на которую нельзя заказать", "На некоторых настоящих улицах заказ было невозможно оформить: индекс обязателен, а вписать его нельзя.", [
+            ["Шаги", "В адресе доставки выбрать из подсказок улицу небольшого города без номера дома и нажать «Оформить»"],
+            ["Факт", "Индекс пустой, поле заблокировано, под ним ошибка «Введите индекс»"],
+            ["Ожидалось", "Если индекс не подставился, его можно ввести руками"],
+            ["Причина", "Сервис карт не всегда знает индекс улицы без номера дома, а поле заполнялось только из него"],
+            ["Как проверил", "То же нашёл в профиле и в админке. Теперь индекс, город и страну можно вводить самому"],
+          ]],
+          ["81,50% вместо 80,33%", "Показатель страны не сходился с собственной разбивкой в той же таблице.", [
+            ["Шаги", "Открыть историю показателя и сложить вклады товаров за месяц"],
+            ["Факт", "Итог 81,50%, а сумма вкладов 80,33%"],
+            ["Ожидалось", "(2 × 78 + 1 × 85) / 3 = 80,33%"],
+            ["Причина", "Итог сохранили, когда у товаров было по одному заказу. Пришёл ещё один заказ, а пересчёта не было"],
+            ["Как проверил", "Разработчик подтвердил причину. Провёл новый заказ: итог и разбивка сошлись"],
+          ]],
+        ] },
+      contacts: { name: "Контакты",
+        intro: [
+          "Напишите, если нужно что-то проверить.",
+        ],
+        items: [
+          ["Telegram", "<a href=\"https://t.me/Maksym534\" target=\"_blank\" rel=\"noopener\">@Maksym534</a>"],
+          ["LinkedIn", "<a href=\"https://www.linkedin.com/in/maksym-aldia-a742851b4/\" target=\"_blank\" rel=\"noopener\">linkedin.com/in/maksym-aldia-a742851b4</a>"],
+          ["Резюме", "<a href=\"Maksym-Aldia-QA-Engineer.pdf\" target=\"_blank\" rel=\"noopener\">Открыть PDF</a>"],
+          ["Где нахожусь", "Одесса, Украина"],
+        ] },
+    },
+    room: {
+      tagline: ["Нахожу не только баг,", "но и его причину"],
+      button: "Мои проекты",
+      check: "Проверка сайта",
+      tests: ["Вход и регистрация", "Поиск по каталогу", "Корзина", "Оплата картой", "Письмо о заказе", "Версия для телефона"],
+      bug: "баг",
+      ok: "ок",
+      shop: ["Кроссовки", "Лёгкие, для города", "В корзину"],
+      good: ["Работает", "Все шаги пройдены", "Дальше"],
+      broken: ["Доставка", "Оформить зак", "Адр"],
+      h0: ["Начало"],
+      h1: ["До этого"],
+      h2: ["Сейчас"],
+      n0: ["Фронтенд,", "Hyperoom"],
+      n1: ["Курс QA", "в GoIT"],
+      n2: ["QA в", "Ampersand IT"],
+      n3: ["Мобильное", "приложение"],
+      n4: ["QA в", "One Source"],
+      n5: ["Playwright", "и pytest"],
+      tag: ["Баги", "не выпускать"],
+      keys: ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю."],
+    },
+  },
+};
+/* ---------- Разделы, меню, панель ---------- */
+const $ = s => document.querySelector(s), root = document.documentElement.classList;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lang = 'en'; try { const l = localStorage.getItem('lang'); if (TEXTS[l]) lang = l; } catch {}
+let relabel = () => {}; /* комната подставит сюда перерисовку надписей */
+const secs = Object.keys(TEXTS.en.sections).map(id => { const el = document.createElement('section'); el.className = 'sec'; el.id = 's-' + id; $('#plain .grid').append(el); return { id, el }; });
+const nav = $('nav'), panel = $('#panel'), body = panel.querySelector('.sec');
+let current = null, no3d = false;
+for (const s of secs) {
+  const a = document.createElement('a'); a.href = '#' + s.id; nav.append(a); s.link = a;
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>';
+  b.onclick = () => go(s.id); $('#spots').append(b); s.spot = b;
+}
+function go(id) { if (location.hash.slice(1) === id) route(); else location.hash = id; }
+function setPlain(on) { root.toggle('plain', on); const u = TEXTS[lang].ui, m = $('#mode'); m.textContent = on ? u.room : u.text; m.title = on ? u.roomHint : u.textHint; m.setAttribute('aria-label', m.title); }
+function setLang(l, keep) {
+  lang = l; if (keep) try { localStorage.setItem('lang', l); } catch {}
+  const { ui: u, sections } = TEXTS[l];
+  document.documentElement.lang = l; document.title = u.title;
+  nav.setAttribute('aria-label', u.nav); $('#lang').setAttribute('aria-label', u.language);
+  for (const b of $('#lang').children) b.setAttribute('aria-pressed', b.dataset.lang === l);
+  $('#close').textContent = u.close; $('#plain .lead').textContent = u.lead; $('#plain .face').alt = u.photo;
+  $('#hint').firstChild.textContent = u.hint; $('#hint .swipe').textContent = u.swipe;
+  if (!root.contains('ready')) $('#wait span').textContent = u.lights;
+  for (const s of secs) {
+    const t = sections[s.id];
+    s.el.innerHTML = `<h2>${t.name}</h2>${t.intro.map(p => `<p>${p}</p>`).join('')}<dl>${t.items.map(([a, b, more]) => `<dt>${a}</dt><dd>${b}${more ? `<details><summary>${u.report}</summary>${more.map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</details>` : ''}</dd>`).join('')}</dl>`;
+    s.link.textContent = s.spot.firstChild.textContent = t.name; s.spot.setAttribute('aria-label', t.name);
+  }
+  if (current) { const open = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = current.el.innerHTML; body.querySelectorAll('details').forEach((d, i) => { d.open = open[i]; }); }
+  setPlain(root.contains('plain')); relabel();
+}
+for (const [l, short, full] of [['uk', 'UA', 'Українська'], ['en', 'EN', 'English'], ['ru', 'RU', 'Русский']]) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = b.lang = l; b.textContent = short; b.title = full; b.setAttribute('aria-label', full);
+  b.onclick = () => setLang(l, true); $('#lang').append(b);
+}
+function route() {
+  const h = location.hash.slice(1), s = secs.find(x => x.id === h);
+  if (h === 'text') setPlain(true);
+  else if (!s && !no3d) setPlain(false);
+  const plain = root.contains('plain');
+  secs.forEach(x => x.link.setAttribute('aria-current', x === s));
+  current = s && !plain ? s : null;
+  root.toggle('open', !!current);
+  if (current) { body.innerHTML = s.el.innerHTML; panel.scrollTop = 0; }
+  if (s && plain) s.el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+}
+$('#close').onclick = () => go('room');
+$('#mode').onclick = () => { if (root.contains('plain')) { if (!no3d) { setPlain(false); go('room'); } } else go('text'); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && current) go('room'); });
+addEventListener('hashchange', route);
+setLang(lang);
+route();
+
+/* ---------- Комната ---------- */
+try { await room(); } catch (e) { console.error(e); no3d = true; setPlain(true); $('#mode').hidden = true; route(); }
+
+async function room() {
+  const T = await import('three');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const fonts = Promise.race([Promise.all(['600 40px Unbounded', '500 30px "Golos Text"', '600 30px "Golos Text"'].map(f => document.fonts.load(f, 'Name Имя їґ'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+
+  /* файлы комнаты: модели (.glb) и запечённый свет (.webp), сделаны в Blender */
+  const PARTS = ['room', 'desk', 'centre', 'wall', 'left', 'right'], K = 2.5, KENV = 6;
+  let got = 0; const note = $('#wait span');
+  const unzip = async a => a[0] === 31 && a[1] === 139 ? new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : a; /* модели на сайте сжаты, см. pack.py */
+  async function bytes(url) {
+    const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
+    if (!r.body) return unzip(new Uint8Array(await r.arrayBuffer()));
+    const rd = r.body.getReader(), out = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); n += value.length; got += value.length; note.textContent = `${TEXTS[lang].ui.loading} ${(got / 1048576).toFixed(1)} ${TEXTS[lang].ui.mb}`; }
+    const all = new Uint8Array(n); let o = 0; for (const c of out) { all.set(c, o); o += c.length; } return unzip(all);
+  }
+  async function picture(name) {
+    const url = URL.createObjectURL(new Blob([await bytes(`room/${name}.webp`)], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode();
+    let src = im; if (Math.min(screen.width, screen.height) < 700 && im.width > 1100) { src = document.createElement('canvas'); src.width = im.width * .6 | 0; src.height = im.height * .6 | 0; src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); } /* телефонам хватает текстур поменьше */
+    URL.revokeObjectURL(url); const t = new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t;
+  }
+  const portrait = async () => { const url = URL.createObjectURL(new Blob([await bytes('room/photo.webp')], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode(); URL.revokeObjectURL(url); return im; };
+  const gltf = new GLTFLoader();
+  const [face, env, ...loaded] = await Promise.all([portrait(), picture('env'), ...PARTS.map(async p => { const [m, t] = await Promise.all([bytes(`room/${p}.glb`), picture(p)]); t.flipY = false; t.anisotropy = 8; return { p, t, scene: (await gltf.parseAsync(m.buffer, '')).scene }; })]);
+  await fonts;
+
+  const stage = $('#stage');
+  const gl = new T.WebGLRenderer({ antialias: true });
+  gl.setPixelRatio(Math.min(devicePixelRatio, 2));
+  gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.25;
+  stage.append(gl.domElement);
+  const scene = new T.Scene(); scene.background = new T.Color('#231a35');
+  env.mapping = T.EquirectangularReflectionMapping; scene.environment = new T.PMREMGenerator(gl).fromEquirectangular(env).texture; scene.environmentIntensity = KENV;
+  const cam = new T.PerspectiveCamera(36, 1, .1, 80);
+
+  /* помощники */
+  let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
+  const add = (p, geo, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+  const paint = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); fn(g, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.g = g; t.redraw = () => { c.width = w; fn(g, w, h); t.needsUpdate = true; }; return t; };
+  const rr = (g, x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
+  const words = (g, s, x, y, font, color, max) => { g.font = font; g.fillStyle = color; g.fillText(s, x, y, max); };
+  const golos = (w, px) => `${w} ${px}px "Golos Text",sans-serif`, unb = px => `600 ${px}px Unbounded,sans-serif`;
+  const dot = paint(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.3, '#ffffff70'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+  const glow = (p, c, s, o, x, y, z) => { const k = new T.Sprite(new T.SpriteMaterial({ map: dot, color: c, opacity: o, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); k.scale.setScalar(s); k.position.set(x, y, z); p.add(k); return k; };
+  const flat = (t, o = {}) => new T.MeshBasicMaterial({ map: t, toneMapped: false, ...o });
+
+  /* ---------- надписи и экраны: всё, что меняется без Blender ---------- */
+  const INK = '#2b1b33';
+  const R = () => TEXTS[lang].room, signs = []; relabel = () => signs.forEach(t => t.redraw());
+  const label = (w, h, key, px, x = .09) => paint(w, h, g => { const lines = R()[key]; g.textBaseline = 'middle'; lines.forEach((s, i) => words(g, s, w * x, h * .54 + (i - (lines.length - 1) / 2) * px * 1.25, golos(600, px), INK, w * (.96 - x))); });
+  let at = 4;
+  const checks = (q, step) => {
+    q.setTransform(.7, 0, 0, .7, -602, -49);
+    q.fillStyle = '#1c1430'; q.fillRect(860, 70, 750, 640); words(q, R().check, 910, 146, golos(600, 42), '#fff1df');
+    R().tests.forEach((t, i) => { const y = 192 + i * 82, done = i < step, bad = i === 3; rr(q, 900, y, 670, 68, 16, i === step ? '#4a3570' : '#2a1f45'); q.beginPath(); q.arc(944, y + 34, 16, 0, 7); q.fillStyle = done ? (bad ? '#ff7d5c' : '#8fe0b0') : '#5d4c7c'; q.fill(); words(q, t, 984, y + 46, golos(500, 34), '#fff1df', 470); if (done) { q.textAlign = 'right'; words(q, bad ? R().bug : R().ok, 1540, y + 46, golos(600, 34), bad ? '#ff9c80' : '#8fe0b0'); q.textAlign = 'left'; } });
+  };
+  const phone = (bg, fn, ink = INK) => paint(630, 1356, (q, w, h) => { q.fillStyle = bg; q.fillRect(0, 0, w, h); fn(q, w, h); words(q, '9:41', 62, 72, golos(600, 36), ink); q.textAlign = 'right'; words(q, '100%', w - 60, 72, golos(600, 32), ink); q.textAlign = 'left'; rr(q, w / 2 - 92, 30, 184, 54, 27, '#08060c'); rr(q, w / 2 - 110, h - 26, 220, 10, 5, ink); });
+  const sneaker = (q, x, y, k, c) => { q.save(); q.translate(x, y); q.scale(k, k); q.fillStyle = c; q.beginPath(); q.moveTo(-150, 40); q.lineTo(-146, -52); q.quadraticCurveTo(-110, -30, -74, -62); q.quadraticCurveTo(-20, 6, 80, 8); q.quadraticCurveTo(152, 14, 156, 46); q.closePath(); q.fill(); rr(q, -156, 38, 318, 28, 14, '#fff'); q.strokeStyle = '#fff'; q.lineWidth = 8; q.lineCap = 'round'; for (let i = 0; i < 3; i++) { q.beginPath(); q.moveTo(-46 + i * 30, -30 + i * 16); q.lineTo(-66 + i * 30, -4 + i * 12); q.stroke(); } q.restore(); };
+  const ladybug = (q, x, y, r) => { q.save(); q.translate(x, y); q.scale(r / 100, r / 100); q.strokeStyle = q.fillStyle = '#1a0f16'; q.lineWidth = 11; q.lineCap = 'round'; for (const s of [-1, 1]) for (const [a, b] of [[-40, -64], [8, 8], [52, 78]]) { q.beginPath(); q.moveTo(s * 60, a); q.lineTo(s * 116, b); q.stroke(); } q.beginPath(); q.arc(0, -78, 46, 0, 7); q.fill(); q.fillStyle = '#f5301a'; q.beginPath(); q.ellipse(0, 14, 84, 94, 0, 0, 7); q.fill(); q.fillStyle = '#1a0f16'; q.fillRect(-4, -78, 8, 186); for (const [a, b] of [[-42, -20], [42, -20], [-46, 40], [46, 40]]) { q.beginPath(); q.arc(a, b, 17, 0, 7); q.fill(); } q.restore(); };
+  const listTex = paint(525, 448, q => checks(q, at));
+  const SCREENS = {
+    main: () => paint(1680, 780, (q, w, h) => {
+      const s = q.createLinearGradient(0, 0, w, h); s.addColorStop(0, '#3b2660'); s.addColorStop(1, '#8c3f68'); q.fillStyle = s; q.fillRect(0, 0, w, h);
+      words(q, 'Maksym', 80, 200, unb(112), '#fff1df'); words(q, 'Aldia', 80, 330, unb(112), '#fff1df');
+      words(q, R().tagline[0], 84, 440, golos(500, 46), '#f3d6cf'); words(q, R().tagline[1], 84, 500, golos(500, 46), '#f3d6cf');
+      rr(q, 80, 590, 390, 100, 26, '#ff7d5c'); q.textAlign = 'center'; words(q, R().button, 275, 654, golos(600, 44), '#2a0f0a'); q.textAlign = 'left';
+    }),
+    list: () => listTex,
+    ph0: () => phone('#fff4e6', (q, w) => { words(q, R().shop[0], 44, 190, unb(50), INK); rr(q, 44, 236, w - 88, 470, 44, '#ff7a59'); q.fillStyle = '#ff9a6e'; q.beginPath(); q.arc(w / 2, 470, 190, 0, 7); q.fill(); sneaker(q, w / 2, 490, 1.35, '#3b2a8c'); words(q, R().shop[1], 48, 780, golos(500, 40), '#7a6470'); words(q, '$49.90', 48, 860, golos(600, 62), INK); ['#3b2a8c', '#ff5a43', '#1fa39e', '#ffc02e'].forEach((c, i) => { q.fillStyle = c; q.beginPath(); q.arc(82 + i * 88, 950, 30, 0, 7); q.fill(); }); rr(q, 44, 1040, w - 88, 122, 36, '#3b2a8c'); q.textAlign = 'center'; words(q, R().shop[2], w / 2, 1117, golos(600, 48), '#fff'); q.textAlign = 'left'; rr(q, 44, 1190, w - 88, 90, 30, '#f1ddca'); }),
+    ph1: () => phone('#4a2f86', (q, w) => { const s = q.createLinearGradient(0, 0, 0, 1356); s.addColorStop(0, '#5a35a8'); s.addColorStop(1, '#a23f7c'); q.fillStyle = s; q.fillRect(0, 0, w, 1356); q.fillStyle = '#ffffff1c'; q.beginPath(); q.arc(w / 2, 510, 228, 0, 7); q.fill(); q.fillStyle = '#37d08a'; q.beginPath(); q.arc(w / 2, 510, 164, 0, 7); q.fill(); q.strokeStyle = '#fff'; q.lineWidth = 38; q.lineCap = q.lineJoin = 'round'; q.beginPath(); q.moveTo(w / 2 - 72, 514); q.lineTo(w / 2 - 18, 568); q.lineTo(w / 2 + 78, 456); q.stroke(); q.textAlign = 'center'; words(q, R().good[0], w / 2, 850, unb(64), '#fff'); words(q, R().good[1], w / 2, 920, golos(500, 40), '#f0d9f5'); rr(q, 60, 1060, w - 120, 120, 36, '#fff'); words(q, R().good[2], w / 2, 1136, golos(600, 46), '#4a2f86'); q.textAlign = 'left'; }, '#fff'),
+    ph2: () => phone('#ffd152', (q, w) => { words(q, R().broken[0], 44, 190, unb(54), INK); rr(q, 44, 236, w - 88, 250, 40, '#fff3cf'); rr(q, 80, 280, 330, 34, 14, '#d9b25a'); rr(q, 80, 340, 250, 34, 14, '#e6c67a'); q.save(); q.translate(w / 2 + 40, 680); q.rotate(.2); rr(q, -290, -90, 640, 180, 44, '#ff4a30'); words(q, R().broken[1], -230, 24, golos(600, 72), '#fff'); q.restore(); words(q, '$undefined', 50, 960, golos(600, 64), INK); rr(q, 44, 1020, 300, 90, 28, '#c98f1c'); rr(q, 200, 1070, 380, 90, 28, '#8f5f0d'); words(q, R().broken[2], 240, 1130, golos(600, 44), '#fff3cf'); }),
+    photo: () => paint(704, 944, (q, w, h) => { const c = face.width * w / h; q.drawImage(face, (face.width - c) / 2, 0, c, face.height, 0, 0, w, h); }),
+  };
+  const LABELS = {
+    h0: () => label(760, 168, 'h0', 84, .24), h1: () => label(760, 168, 'h1', 84, .24), h2: () => label(760, 168, 'h2', 84, .24),
+    n0: () => label(600, 420, 'n0', 76), n1: () => label(600, 420, 'n1', 76), n2: () => label(600, 420, 'n2', 76), n3: () => label(600, 420, 'n3', 76), n4: () => label(600, 420, 'n4', 76), n5: () => label(600, 420, 'n5', 76),
+    tag: () => paint(600, 328, (g, w, h) => { g.textAlign = 'center'; words(g, R().tag[0], w / 2, h * .56, unb(118), INK); words(g, R().tag[1], w / 2, h * .84, golos(500, 62), '#8a3a22'); }),
+    sticker: () => paint(400, 400, g => { g.fillStyle = '#fff8ec'; g.beginPath(); g.arc(200, 200, 190, 0, 7); g.fill(); g.fillStyle = '#ffd152'; g.beginPath(); g.arc(200, 200, 172, 0, 7); g.fill(); ladybug(g, 200, 212, 112); }),
+    keys: () => paint(1800, 600, g => {
+      const rows = [['Esc', ...'1234567890-=', ['⌫', 2]], [['Tab', 1.5], ...R().keys[0], ['\\', 1.5]], [['Caps', 1.75], ...R().keys[1], ['Enter', 2.25]], [['Shift', 2.25], ...R().keys[2], ['Shift', 1.75], '↑'], [['Ctrl', 1.25], ['Win', 1.25], ['Alt', 1.25], ['', 6.25], 'Alt', 'Fn', '←', '↓', '→']];
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      rows.forEach((r, j) => { let x = 0; r.forEach((k, i) => { const [s, w] = Array.isArray(k) ? k : [k, 1], dark = !(s.length === 1 && w === 1 && !'↑←↓→'.includes(s)); words(g, s.length === 1 ? s.toUpperCase() : s, (x + w / 2) * 120, (j + .47) * 120, golos(600, s.length > 1 ? 30 : 46), dark ? '#fff6ea' : '#4a3560'); x += w; }); });
+    }),
+  };
+
+  /* ---------- материалы: рассеянный свет запечён, блики и отражения живые ---------- */
+  const cache = new Map();
+  const make = (m, tex) => {
+    const u = m.userData, side = u.ds ? T.DoubleSide : T.FrontSide;
+    if (u.tex) {
+      if (LABELS[u.tex]) { const t = LABELS[u.tex](); t.flipY = false; signs.push(t); return flat(t, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...(u.tex === 'sticker' && { color: '#d8c4c4' }), ...(u.tex === 'keys' && { opacity: .85 }) }); }
+      const t = SCREENS[u.tex](); t.flipY = false; const ph = u.tex === 'photo'; if (!ph) signs.push(t);
+      return new T.MeshPhysicalMaterial({ color: 0, specularIntensity: .22, roughness: ph ? .5 : .14, emissive: '#fff', emissiveMap: t, emissiveIntensity: ph ? .62 : .95, envMapIntensity: .6, toneMapped: ph });
+    }
+    if (u.glass) return new T.MeshPhysicalMaterial({ color: 0, roughness: .1, transparent: true, blending: T.AdditiveBlending, depthWrite: false, ior: 1.5 });
+    if (u.bulb) return new T.MeshBasicMaterial({ color: '#fff3d6', toneMapped: false });
+    if (u.m >= 1) return new T.MeshStandardMaterial({ color: new T.Color().setRGB(...u.c), metalness: 1, roughness: u.r, side });
+    const o = { color: 0, roughness: u.r, emissive: '#fff', emissiveMap: tex, emissiveIntensity: K, side, dithering: true, ...(m.name.includes('deskwood') && { specularIntensity: .55 }) };
+    return u.coat > 0 || o.specularIntensity ? new T.MeshPhysicalMaterial({ ...o, clearcoat: u.coat, clearcoatRoughness: Math.min(.16, u.r * .5) }) : new T.MeshStandardMaterial(o);
+  };
+  const G = {}, holder = n => { if (!n || !n.name || n.isScene || n.type === 'Scene') return scene; if (!G[n.name]) { const g = new T.Group(); g.position.copy(n.position); g.quaternion.copy(n.quaternion); G[n.name] = g; (n.parent && n.parent.type !== 'Scene' && n.parent.name && ['bugs'].includes(n.parent.name) ? holder(n.parent) : scene).add(g); } return G[n.name]; };
+  for (const { p, t, scene: s } of loaded) {
+    const ms = []; s.traverse(o => { if (o.isMesh) ms.push(o); });
+    for (const o of ms) { const key = p + o.material.name; if (!cache.has(key)) cache.set(key, make(o.material, t)); const h = holder(o.parent); o.material = cache.get(key); if (o.material.blending === T.AdditiveBlending) o.renderOrder = 3; h.add(o); }
+  }
+
+  /* небо, город, снег */
+  const Z = -1.15, WL = -.98, WT = 2.55;
+  seed = 7; for (let i = 0; i < 3120; i++) rnd(); /* тот же город, что и в первом наброске */
+  const sky = paint(1024, 1024, (g, w, h) => {
+    const q = g.createLinearGradient(0, 0, 0, h); [[0, '#2a2356'], [.3, '#51377a'], [.48, '#a04f86'], [.6, '#ec7c6e'], [.68, '#ffb27a'], [1, '#ffcf9a']].forEach(s => q.addColorStop(...s)); g.fillStyle = q; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,240,230,${rnd(.15, .8)})`; g.fillRect(rnd(0, w), rnd(0, h * .36), 2, 2); }
+    for (let i = 0; i < 16; i++) { const x = rnd(0, w), y = rnd(h * .36, h * .58), l = rnd(120, 340); const c = g.createRadialGradient(0, 0, 0, 0, 0, l); c.addColorStop(0, 'rgba(255,170,140,.4)'); c.addColorStop(1, 'rgba(255,150,140,0)'); g.save(); g.translate(x, y); g.scale(1, .07); g.fillStyle = c; g.beginPath(); g.arc(0, 0, l, 0, 7); g.fill(); g.restore(); }
+  });
+  add(scene, new T.PlaneGeometry(44, 26), flat(sky), 2, 3.2, -24, false);
+  const beacons = [];
+  const city = (z, top, bottom, lo, hi, lit, wmin, wmax) => {
+    const W = 2600, H = 900, S = 100, X = 1.2;
+    const t = paint(W, H, g => {
+      const q = g.createLinearGradient(0, 100, 0, H); q.addColorStop(0, top); q.addColorStop(1, bottom);
+      for (let x = 0; x < W;) {
+        const w = rnd(wmin, wmax), y = (4 - rnd(lo, hi)) * S; g.fillStyle = q; g.fillRect(x, y, w, H - y);
+        const kind = rnd();
+        if (kind < .3) g.fillRect(x + w * .25, y - 22, w * .5, 24);
+        else if (kind < .45) { g.fillRect(x + w / 2 - 2, y - 62, 4, 64); beacons.push(glow(scene, '#ff4b3a', .22, 1, X - 13 + (x + w / 2) / S, 4 - (y - 62) / S, z + .05)); }
+        else if (kind < .6 && w < 125) { g.beginPath(); g.moveTo(x, y + 1); g.lineTo(x + w / 2, y - 34); g.lineTo(x + w, y + 1); g.fill(); }
+        for (let a = x + 9; a < x + w - 13; a += 15) for (let b = y + 14; b < H; b += 21) if (rnd() < lit) { g.fillStyle = rnd() < .8 ? `rgba(255,${rnd(185, 225) | 0},130,${rnd(.45, 1)})` : 'rgba(190,215,255,.8)'; g.fillRect(a, b, 8, 11); }
+        x += w + (rnd() < .3 ? rnd(4, 26) : 0);
+      }
+    });
+    add(scene, new T.PlaneGeometry(26, 9), flat(t, { transparent: true }), X, -.5, z, false);
+  };
+  city(-17, '#a8587f', '#c96f78', 1.1, 3.5, .1, 60, 130);
+  city(-13, '#6c3d70', '#7c4470', .5, 2.7, .22, 80, 170);
+  city(-9.5, '#352450', '#2c1d42', -.3, 1.7, .32, 110, 230);
+  const N = 620, sp = new Float32Array(N * 3), sv = [];
+  for (let i = 0; i < N; i++) { sp.set([rnd(-3.5, 6), rnd(-1.5, 4.5), rnd(-7, -1.5)], i * 3); sv.push([rnd(.16, .42), rnd(0, 6.3)]); }
+  const snowGeo = new T.BufferGeometry(); snowGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
+  scene.add(new T.Points(snowGeo, new T.PointsMaterial({ map: dot, size: .1, transparent: true, depthWrite: false, opacity: .95, toneMapped: false })));
+
+  /* гирлянда */
+  const bulbs = [], wire = new T.MeshStandardMaterial({ color: '#1b1622', roughness: .6, envMapIntensity: .3 }), cap = new T.MeshStandardMaterial({ color: '#d9a25c', metalness: 1, roughness: .3 }), lit = new T.MeshBasicMaterial({ color: '#ffe0a8', toneMapped: false });
+  for (let k = 0; k < 3; k++) {
+    const a = WL + k * 1.327, pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14; pts.push(new T.Vector3(a + u * 1.327, WT - .06 - Math.sin(u * Math.PI) * .24, Z + .1)); }
+    add(scene, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, .0055, 8), wire);
+    for (let i = 1; i < 14; i += 2) { const p = pts[i]; add(scene, new T.CylinderGeometry(.009, .012, .026, 14), cap, p.x, p.y - .012, p.z); const b = add(scene, new T.SphereGeometry(.021, 18, 14), lit, p.x, p.y - .043, p.z); b.scale.y = 1.2; bulbs.push(glow(scene, '#ffb45e', .24, .75, p.x, p.y - .04, p.z + .02)); }
+  }
+
+  /* предметы, на которые можно нажать */
+  const things = {};
+  const thing = (id, size, center, anchor, dir) => {
+    const g = G[id], hit = new T.Mesh(new T.BoxGeometry(...size), new T.MeshBasicMaterial({ visible: false })); hit.position.set(...center); hit.userData.id = id; g.add(hit); g.updateMatrixWorld(true);
+    things[id] = { g, hit, size, c: g.localToWorld(new T.Vector3(...center)), a: g.localToWorld(new T.Vector3(...anchor)), dir: new T.Vector3(...dir).normalize(), k: 1 };
+  };
+  things.tick = step => { at = step; checks(listTex.g, step); listTex.needsUpdate = true; };
+  thing('projects', [1.76, .88, .2], [0, .73, 0], [0, 1.22, 0], [0, .02, 1]);
+  thing('experience', [1.54, 1.08, .14], [0, 0, .03], [0, -.6, .08], [.08, 0, 1]);
+  thing('about', [.66, .8, .16], [0, .38, 0], [0, .86, 0], [.2, .06, 1]);
+  thing('bugs', [.56, .6, .56], [0, .28, 0], [0, .62, 0], [.05, .3, 1]);
+  thing('services', [.94, .6, .26], [0, .27, 0], [0, .62, 0], [-.12, .1, 1]);
+  thing('contacts', [.62, .48, .22], [.02, .22, 0], [0, .5, 0], [-.22, .1, 1]);
+
+  /* живые мелочи: жук, пар, свечение ламп */
+  const beetle = G.beetle, by = beetle.position.y, br = beetle.rotation.y;
+  const cup = new T.Group(); cup.position.set(-.6, 0, .34); scene.add(cup); const steam = [];
+  for (let i = 0; i < 6; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: dot, color: '#ffe9dc', transparent: true, opacity: 0, depthWrite: false })); s.u = i / 6; cup.add(s); steam.push(s); }
+  glow(scene, '#ffb866', 1.2, .5, 2.022, 1.05, -.42); glow(scene, '#ffc07a', .9, .22, -1.95, 2.14, -.93);
+  /* эти источники дают только блики: рассеянный свет уже в текстурах */
+  const spec = (c, i, x, y, z) => { const l = new T.PointLight(c, i, 0, 2); l.position.set(x, y, z); scene.add(l); };
+  spec('#ffc88a', 5, 2.02, 1.02, -.4); spec('#ffe0c0', 14, -1.1, 2.7, 3.2);
+
+  /* ---------- Камера ---------- */
+  const tan = Math.tan(T.MathUtils.degToRad(18)), ids = secs.map(s => s.id), list = ids.map(i => things[i]);
+  const pos = new T.Vector3(), tgt = new T.Vector3(), wp = new T.Vector3(), wt = new T.Vector3(), v = new T.Vector3();
+  let W = 1, H = 1, pan = 0, panMax = 0, ox = 0, oy = 0, mx = 0, my = 0, sx = 0, sy = 0, first = true;
+  function size() { W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); const D = T.MathUtils.clamp(5.1 / (2 * tan * W / H), 4.25, 5.7); size.D = D; panMax = Math.max(0, (5.2 - 2 * tan * D * W / H) / 2); pan = T.MathUtils.clamp(pan, -panMax, panMax); }
+  addEventListener('resize', size); size();
+  function aim() {
+    if (current) {
+      const o = things[current.id], low = W <= 700, pw = low ? 0 : panel.offsetWidth, ph = low ? panel.offsetHeight : 0, top = 60;
+      const d = Math.max(o.size[1] * H / (H - ph - top), o.size[0] * H / (W - pw)) / (2 * tan) * 1.22 + o.size[2] / 2;
+      wt.copy(o.c); wp.copy(o.c).addScaledVector(o.dir, d); return [pw / 2, ph / 2 - top / 2];
+    }
+    wp.set(.1 + pan, 1.3, size.D); wt.set(.1 + pan, .86, 0); return [0, 0];
+  }
+
+  /* мышь и палец */
+  const ray = new T.Raycaster(), m2 = new T.Vector2(); let hover = null, down = null, moved = false;
+  const pick = e => { m2.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(m2, cam); const h = ray.intersectObjects(list.map(o => o.hit), false)[0]; return h ? h.object.userData.id : null; };
+  const el = gl.domElement;
+  el.addEventListener('pointerdown', e => { down = { x: e.clientX, p: pan }; moved = false; });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } if (down) { const dx = e.clientX - down.x; if (Math.abs(dx) > 6) moved = true; if (!current && panMax) pan = T.MathUtils.clamp(down.p - dx / W * 2 * tan * size.D * W / H, -panMax, panMax); } });
+  addEventListener('pointerup', () => { down = null; }); addEventListener('pointercancel', () => { down = null; });
+  el.addEventListener('pointermove', e => { hover = !current && e.pointerType === 'mouse' ? pick(e) : null; el.style.cursor = hover ? 'pointer' : ''; });
+  el.addEventListener('pointerleave', () => { hover = null; });
+  el.addEventListener('click', e => { if (moved) return; if (current) return go('room'); const id = pick(e); if (id) go(id); });
+
+  /* ---------- Кадр ---------- */
+  let last = performance.now(), time = 0, step = 4, stepAt = 0;
+  function frame(now) {
+    const dt = Math.min(.2, (now - last) / 1000); last = now;
+    if (root.contains('plain')) return;
+    const [ax, ay] = aim(), k = first || still ? 1 : 1 - Math.exp(-dt * 4.2);
+    pos.lerp(wp, k); tgt.lerp(wt, k); ox += (ax - ox) * k; oy += (ay - oy) * k; first = false;
+    if (!still) { const a = current ? .25 : 1; sx += (mx * a - sx) * .05; sy += (my * a - sy) * .05; }
+    cam.position.set(pos.x + sx * .16, pos.y - sy * .07, pos.z); cam.lookAt(tgt); cam.setViewOffset(W, H, ox, oy, W, H);
+    if (!still) {
+      time += dt;
+      for (let i = 0; i < N; i++) { const j = i * 3; sp[j + 1] -= sv[i][0] * dt; sp[j] += Math.sin(time * .7 + sv[i][1]) * .05 * dt; if (sp[j + 1] < -1.5) sp[j + 1] = 4.5; } snowGeo.attributes.position.needsUpdate = true;
+      beetle.rotation.y = br + Math.sin(time * .5) * .32; beetle.position.y = by + Math.sin(time * 1.6) * .0025;
+      steam.forEach(s => { const u = (time * .16 + s.u) % 1; s.position.set(Math.sin(u * 5 + s.u * 6) * .025, .22 + u * .34, 0); s.scale.setScalar(.07 + u * .16); s.material.opacity = Math.sin(u * Math.PI) * .13; });
+      beacons.forEach((b, i) => { b.material.opacity = Math.sin(time * 2 + i) > 0 ? 1 : .15; }); bulbs.forEach((b, i) => { b.material.opacity = .62 + Math.sin(time * 1.3 + i * 1.9) * .2; });
+      if (time > stepAt) { stepAt = time + 1.1; step = (step + 1) % 9; things.tick(Math.min(step, 6)); }
+    }
+    secs.forEach(s => {
+      const o = things[s.id], on = hover === s.id; o.k += ((on ? 1.035 : 1) - o.k) * .2; o.g.scale.setScalar(o.k); s.spot.classList.toggle('on', on);
+      v.copy(o.a).project(cam); s.spot.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`;
+    });
+    gl.render(scene, cam);
+  }
+  frame(performance.now());
+  root.add('ready'); gl.setAnimationLoop(frame);
+}
+</script>
+</body>
+</html>
