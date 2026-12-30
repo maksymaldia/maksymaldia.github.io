@@ -15,12 +15,13 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
 <style>
 :root{--plum:#231a35;--deep:#171126;--cream:#fff1df;--coral:#ff7d5c;--soft:#cdbfd6;--line:#4b3c63}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y} /* без приближения пальцами: в увеличенной комнате нельзя двигаться */
+html{-webkit-text-size-adjust:100%}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:var(--cream);color-scheme:dark;font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow:hidden}
 h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
@@ -103,7 +104,7 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
 #pc .play{display:flex;align-items:center;gap:.5em}
 #pc .play button{display:grid;place-items:center;width:2.9em;height:2.7em;padding:0;flex:none}
 #pc .play svg{width:1.4em;height:1.4em}
-#pc input{flex:1;width:0;height:2.4em;margin:0;accent-color:var(--coral)}
+#pc input{touch-action:pan-y;flex:1;width:0;height:2.4em;margin:0;accent-color:var(--coral)}
 #pc .card .party{height:3.3em;padding:0 .5em;background:var(--coral);color:#2a0f0a;font-weight:600;font-size:1.05em}
 #pc .card .party:hover{background:#ff9478}
 .pc #spots button{opacity:0;pointer-events:none}
@@ -179,15 +180,22 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
  #spots button::before{display:none}
  #spots span{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);opacity:1;pointer-events:auto;padding:9px 14px;border-radius:12px;box-shadow:0 3px 12px #12081c80;line-height:1.2}
  #spots .self span{opacity:0}
- #steps{position:fixed;left:0;right:0;bottom:calc(var(--tabs) + 4px);z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;transition:opacity .3s}
- #steps p{width:100%;margin:0;text-align:center;font-size:15px;text-shadow:0 1px 6px #000a;transition:opacity .4s}
+ #steps{position:fixed;left:12px;right:12px;bottom:calc(var(--tabs) + 14px);z-index:3;display:grid;grid-template-columns:56px 1fr 8px 8px 8px 1fr 56px;gap:0 9px;align-items:center;transition:opacity .3s;pointer-events:none}
+ #steps p{position:absolute;left:66px;right:66px;bottom:calc(50% + 12px);margin:0;text-align:center;font-size:15px;line-height:1.3;text-shadow:0 1px 6px #000a;transition:opacity .4s}
  .seen #steps p{opacity:0}
- #steps i{width:8px;height:8px;border-radius:50%;background:#fff1df66;transition:background .2s,transform .2s}
+ #steps button:first-of-type{grid-column:1}
+ #steps button:last-child{grid-column:7}
+ #steps i{grid-row:1;width:8px;height:8px;border-radius:50%;background:#fff1df66;transition:background .2s,transform .2s}
+ #steps i:nth-of-type(1){grid-column:3}
+ #steps i:nth-of-type(2){grid-column:4}
+ #steps i:nth-of-type(3){grid-column:5}
  #steps i.on{background:var(--cream);transform:scale(1.35)}
- #steps button{display:grid;place-items:center;width:48px;height:44px;padding:0;border:0;background:none}
- #steps button::before{content:"";width:10px;height:10px;border:solid var(--cream);border-width:2px 0 0 2px;transform:translateX(2px) rotate(-45deg)}
- #steps button:last-child::before{transform:translateX(-2px) rotate(135deg)}
- #steps button:disabled{opacity:.25}
+ #steps button{grid-row:1;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--cream);box-shadow:0 3px 14px #12081c99;pointer-events:auto;transition:opacity .2s,transform .12s;-webkit-tap-highlight-color:transparent}
+ #steps button:active{transform:scale(.92)}
+ #steps button::before{content:"";width:13px;height:13px;border:solid var(--deep);border-width:3px 0 0 3px;transform:translateX(3px) rotate(-45deg)}
+ #steps button:last-child::before{transform:translateX(-3px) rotate(135deg)}
+ #steps button:disabled{opacity:0;pointer-events:none}
+ .open #steps button,.pc #steps button{pointer-events:none}
  .open #steps,.pc #steps{opacity:0;pointer-events:none}
  #panel,#pc{top:auto;left:0;right:0;bottom:var(--tabs);width:auto;height:52%;border-radius:20px 20px 0 0;overscroll-behavior:contain}
  #panel{padding:0 max(20px,(100vw - 620px)/2) 28px;transform:translateY(calc(100% + var(--tabs)));transition:transform .5s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
@@ -225,7 +233,22 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
  #plain .sec{scroll-margin-top:calc(84px + env(safe-area-inset-top))}
  #plain{padding-top:calc(84px + env(safe-area-inset-top));padding-bottom:calc(var(--tabs) + 40px)}
 }
-@media(max-width:345px){header>b{font-size:12.5px} nav a .short{font-size:10.5px}}
+/* шапка на телефоне: переключатель языка и кнопка одной высоты и в одном стиле */
+@media(max-aspect-ratio:95/100),(max-height:500px){
+ header{gap:8px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:18px}
+ header>b{font-size:15px;line-height:40px}
+ #lang,#mode{height:40px;min-height:0;margin:0;border-radius:20px;background:#171126c7;box-shadow:inset 0 0 0 1px #ffffff1f}
+ #lang{gap:0;padding:0 1px}
+ #lang button{width:36px;height:40px;border:4px solid transparent;border-width:4px 2px;border-radius:20px;background-clip:padding-box;font-size:13px;line-height:1;color:var(--soft);-webkit-tap-highlight-color:transparent}
+ #lang button:hover{background:none}
+ #lang button[aria-pressed=true]{background:var(--cream) padding-box;color:var(--deep)}
+ #mode,.open #mode{position:relative;display:grid;place-items:center;flex:none;width:40px;padding:0;color:var(--cream);font-size:0;-webkit-tap-highlight-color:transparent}
+ #mode::before{content:"Aa";position:absolute;inset:0;display:grid;place-items:center;font-size:15px;line-height:1}
+ .plain #mode{font-size:14px;background:var(--coral);color:#2a0f0a;box-shadow:none}
+ .plain #mode::before{display:none}
+ #mode[hidden]{display:none}
+}
+@media(max-width:345px){header>b{font-size:13.5px} nav a .short{font-size:10.5px}}
 @media(max-height:620px){#steps p{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -278,7 +301,7 @@ const TEXTS = {
       roomHint: "Повернутися до 3D-кімнати",
       close: "Назад до кімнати",
       tabs: { about: "Про мене", projects: "Проєкти", experience: "Досвід", services: "Навички", bugs: "Баги", contacts: "Контакти" },
-      swipeTall: "Гортайте кімнату вбік", left: "Ліворуч", right: "Праворуч",
+      swipeTall: "Стрілки рухають кімнату", left: "Ліворуч", right: "Праворуч",
       hint: "Натисніть на будь-який предмет",
       swipe: ", кімнату можна рухати вбік",
       lights: "Вмикаю світло в кімнаті…",
@@ -434,7 +457,7 @@ const TEXTS = {
       roomHint: "Back to the 3D room",
       close: "Back to the room",
       tabs: { about: "About", projects: "Projects", experience: "Career", services: "Skills", bugs: "Bugs", contacts: "Contact" },
-      swipeTall: "Swipe to look around", left: "Look left", right: "Look right",
+      swipeTall: "Use the arrows to look around", left: "Look left", right: "Look right",
       hint: "Click any object",
       swipe: ", drag sideways to look around",
       lights: "Turning on the lights…",
@@ -590,7 +613,7 @@ const TEXTS = {
       roomHint: "Вернуться в 3D-комнату",
       close: "Назад в комнату",
       tabs: { about: "Обо мне", projects: "Проекты", experience: "Опыт", services: "Навыки", bugs: "Баги", contacts: "Контакты" },
-      swipeTall: "Листайте комнату вбок", left: "Налево", right: "Направо",
+      swipeTall: "Стрелки двигают комнату", left: "Налево", right: "Направо",
       hint: "Нажмите на любой предмет",
       swipe: ", комнату можно двигать вбок",
       lights: "Включаю свет в комнате…",
@@ -796,6 +819,9 @@ drag(panel, $('.top'), true);
 $('#mode').onclick = () => { if (root.contains('plain')) { if (!no3d) { setPlain(false); go('room'); } } else go('text'); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && (current || pc)) go('room'); });
 addEventListener('hashchange', route);
+/* Safari не слушает user-scalable=no, поэтому щипок гасим и здесь */
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 setLang(lang);
 route();
 
@@ -1237,9 +1263,8 @@ async function room() {
   const el = gl.domElement;
   const grab = e => { down = { x: e.clientX, p: pan }; moved = false; intro = 0; }; el.addEventListener('pointerdown', grab); $('#spots').addEventListener('pointerdown', grab);
   $('#spots').addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } if (down) { const dx = e.clientX - down.x; down.d = dx; if (Math.abs(dx) > 6) moved = true; if (tall.matches) { if (!current && !pc) pan = T.MathUtils.clamp(down.p - dx / W * size.w, STOPS[0] - .3, STOPS[2] + .3); } else if (!current && !pc && panMax) pan = T.MathUtils.clamp(down.p - dx / W * 2 * tan * size.D * W / H, -panMax, panMax); } });
-  const drop = e => { const d = down && down.d || 0; down = null; if (!tall.matches || pc) return; const s = Math.abs(d) < 40 ? 0 : d < 0 ? 1 : -1;
-    if (current) { if (s && e.type === 'pointerup') { const i = secs.indexOf(current) + s; if (secs[i]) go(secs[i].id); } } else { if (s) seen(); halt(stop + s); } };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } if (down) { const dx = e.clientX - down.x; down.d = dx; if (Math.abs(dx) > 6) moved = true; if (!tall.matches && !current && !pc && panMax) pan = T.MathUtils.clamp(down.p - dx / W * 2 * tan * size.D * W / H, -panMax, panMax); } });
+  const drop = () => { down = null; }; /* стоячий экран двигают только стрелки */
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   el.addEventListener('pointermove', e => { hover = !current && !pc && e.pointerType === 'mouse' ? pick(e) : null; el.style.cursor = hover ? 'pointer' : ''; });
   el.addEventListener('pointerleave', () => { hover = null; });
@@ -1251,7 +1276,7 @@ async function room() {
     const dt = Math.min(.2, (now - last) / 1000); last = now;
     if (root.contains('plain')) return;
     const [ax, ay] = aim(); if (first && tall.matches && !current && !pc && !still) { pos.copy(wp).setX(STOPS[0]); tgt.copy(wt).setX(STOPS[0]); intro = 3; first = false; } if (intro > 0) intro -= dt;
-    const k = first || still ? 1 : 1 - Math.exp(-dt * (down && down.d ? 16 : intro > 0 ? 1.7 : 4.2)); if (tall.matches) { mx = Math.sin(time * .5) * .6; my = Math.sin(time * .37) * .5; }
+    const k = first || still ? 1 : 1 - Math.exp(-dt * (intro > 0 ? 1.7 : 4.2)); if (tall.matches) { mx = Math.sin(time * .5) * .6; my = Math.sin(time * .37) * .5; }
     pos.lerp(wp, k); tgt.lerp(wt, k); ox += (ax - ox) * k; oy += (ay - oy) * k; first = false;
     if (!still) { const a = current ? .25 : pc ? .2 : 1; sx += (mx * a - sx) * .05; sy += (my * a - sy) * .05; }
     cam.position.set(pos.x + sx * .16, pos.y - sy * .07, pos.z); cam.lookAt(tgt); cam.setViewOffset(W, H, ox, oy, W, H);
