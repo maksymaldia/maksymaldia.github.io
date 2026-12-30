@@ -1119,8 +1119,15 @@ async function room() {
     if (!a.length) continue; const d = s.clone(); d.setIndex(a); const m = new T.Mesh(d, o.material); m.position.set(-1, 0, .05); duck.add(m); if (b.length) s.setIndex(b); else o.removeFromParent(); }
 
   /* звук */
-  let ac = null, box = null; const sound = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); box = studio(ac, ac.destination); box.volume(S.quiet ? 0 : S.vol); } if (ac.state === 'suspended') ac.resume(); return box; };
-  const hush = () => { if (!ac) return; if (document.hidden || root.contains('plain')) ac.suspend(); else ac.resume(); }; document.addEventListener('visibilitychange', hush); addEventListener('hashchange', hush);
+  let ac = null, box = null, hum = null;
+  /* iPhone глушит такой звук в беззвучном режиме, пока страница не скажет, что это музыка: новым Safari через audioSession, старым помогает играющая тишина */
+  const apple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const silence = () => { const n = 16000, b = new DataView(new ArrayBuffer(44 + n)), s = (o, t) => [...t].forEach((c, k) => b.setUint8(o + k, c.charCodeAt(0))); s(0, 'RIFF'); b.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); s(36, 'data'); b.setUint32(40, n, true); for (let k = 0; k < n; k++) b.setUint8(44 + k, 128); const a = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' }))); a.loop = true; a.setAttribute('playsinline', ''); return a; };
+  const loud = () => S.playing || S.weather === 'rain' || S.weather === 'storm', away = () => document.hidden || root.contains('plain');
+  const media = () => { if (!apple()) return; if (loud() && !away()) { if (!hum) hum = silence(); hum.play().catch(() => {}); } else if (hum) hum.pause(); };
+  const sound = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} ac = new A(); box = studio(ac, ac.destination); box.volume(S.quiet ? 0 : S.vol); } if (ac.state !== 'running') ac.resume().catch(() => {}); media(); return box; };
+  const hush = () => { if (!ac) return; if (away()) ac.suspend(); else ac.resume().catch(() => {}); media(); }; document.addEventListener('visibilitychange', hush); addEventListener('hashchange', hush);
+  addEventListener('click', () => { if (ac && ac.state !== 'running' && loud() && !away()) sound(); }); /* после звонка или другого приложения Safari ждёт касания */
 
   /* рабочий стол на мониторе */
   const pcEl = $('#pc'), COLORS = { warm: '#ffb45e', pink: '#ff4fa0', blue: '#3fa0ff', green: '#3fe08a', rainbow: null }, names = Object.keys(COLORS);
@@ -1151,11 +1158,11 @@ async function room() {
     if (d.a === 'back') return go('room');
     if (d.weather) { S.weather = d.weather; if (d.weather === 'storm') boltAt = .8; }
     else if (d.time) S.time = d.time; else if (d.garland) S.garland = d.garland; else if (d.a === 'lamp' || d.a === 'neon') S[d.a] = !S[d.a];
-    else if (d.a === 'quiet') { S.quiet = !S.quiet; const s = sound(); if (s) s.volume(S.quiet ? 0 : S.vol); }
+    else if (d.a === 'quiet') { S.quiet = !S.quiet; const s = ac && sound(); if (s) s.volume(S.quiet ? 0 : S.vol); }
     else if (d.a === 'play') { S.playing = !S.playing; tune(); } else if (d.a === 'next') { S.track = (S.track + 1) % 3; S.playing = true; tune(); } else if (d.a === 'party') party(!S.party);
-    const s = sound(); if (s) s.rain({ rain: .8, storm: 1.2 }[S.weather] || 0); labels();
+    const s = (ac || loud()) && sound(); if (s) s.rain({ rain: .8, storm: 1.2 }[S.weather] || 0); labels();
   });
-  q('input').addEventListener('input', e => { S.vol = e.target.value / 100; S.quiet = false; const s = sound(); if (s) s.volume(S.vol); labels(); });
+  q('input').addEventListener('input', e => { S.vol = e.target.value / 100; S.quiet = false; const s = ac && sound(); if (s) s.volume(S.vol); labels(); });
 
   /* экран монитора: положение на странице считается по четырём углам */
   const corner = [[-.83, 1.115], [.83, 1.115], [.83, .345], [-.83, .345]].map(([x, y]) => new T.Vector3(x, y, .015)), cv = new T.Vector3(); let shown = null;
