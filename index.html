@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
 <style>
@@ -62,6 +62,7 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
 .open #panel{transform:none;visibility:visible;transition-delay:0s}
 #close{display:block;margin:0 -8px 12px auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;font-weight:500}
 #close:hover{background:#ffffff14}
+#steps,.top b,nav svg,nav .short{display:none}
 
 /* рабочий стол на мониторе: на компьютере лежит точно на экране монитора, на телефоне выезжает снизу */
 #pc{position:fixed;z-index:3;left:0;top:0;transform-origin:0 0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s;display:flex;flex-direction:column;background:linear-gradient(120deg,#3b2660,#8c3f68);font-size:14px;line-height:1.25;user-select:none}
@@ -109,7 +110,7 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
 .pc #hint{opacity:0}
 
 .open #mode{display:none}
-@media(min-width:701px){.open header{right:min(440px,46vw)}}
+@media(min-aspect-ratio:951/1000){.open header{right:min(440px,46vw)}}
 @media(max-width:1400px){.open nav{display:none}}
 @media(max-width:1240px){nav a{padding:10px 8px}}
 
@@ -129,7 +130,7 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
 
 #plain{display:none;height:100%;overflow-y:auto;padding:96px max(5vw,16px) 64px}
 .plain #plain{display:block}
-.plain #stage,.plain #spots,.plain #hint,.plain #panel{display:none}
+.plain #stage,.plain #spots,.plain #hint,.plain #panel,.plain #pc,.plain #steps{display:none}
 .plain header{background:var(--deep)}
 #plain>div{max-width:1100px;margin:auto}
 #plain h1{font-size:clamp(32px,5.4vw,52px);margin-bottom:14px}
@@ -145,37 +146,87 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
  .swipe{display:inline}
  #plain{padding-bottom:110px}
 }
+@media(max-width:1000px){.pc nav{display:none}}
 @media(max-width:700px){
  header{padding:12px;gap:4px}
  header>b{font-size:14px}
  #lang{margin:0}
  #lang button{width:36px}
  #mode{padding:0 12px}
- #panel{top:auto;left:0;width:auto;height:56%;padding:14px 20px 28px;border-radius:20px 20px 0 0;transform:translateY(102%)}
- #close{margin-bottom:4px}
- .pc nav{display:none}
- #pc{top:auto;right:0;bottom:0;height:58%;border-radius:20px 20px 0 0;font-size:15px;transform:translateY(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s;opacity:1}
- .ready.pc #pc{transform:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s}
- #pc .bar{height:58px;flex:none;padding:0 10px 0 16px}
- #pc .bar time{display:none}
- #pc .bar button{height:44px;min-width:44px;padding:0 12px}
- #pc .desk{display:flex;flex-direction:column;overflow-y:auto;gap:12px;padding:12px 12px 24px}
- #pc .card{flex:none;gap:10px;padding:14px}
- #pc .four{grid-template-columns:repeat(4,1fr);flex:none}
- #pc .four button{height:72px}
- #pc .three button,#pc .sw,#pc .play button{height:48px}
- #pc .play button{width:56px}
+}
+/* телефон лежит на боку: монитор почти во весь экран */
+@media(max-height:500px) and (min-aspect-ratio:951/1000){
+ .pc header{display:none}
+ header,nav{padding-left:max(12px,env(safe-area-inset-left))}
+ header{padding-right:max(12px,env(safe-area-inset-right))}
+ .open header{padding-right:12px}
+ #panel{padding:14px max(22px,env(safe-area-inset-right)) 24px 22px}
+ #hint{display:none}
+}
+/* телефон и планшет стоя: комната листается тремя экранами, разделы снизу вкладками, текст в шторке */
+@media(max-aspect-ratio:95/100){
+ :root{--tabs:calc(62px + env(safe-area-inset-bottom))}
+ #stage,#spots button,#steps,.top,#pc .bar{touch-action:none}
+ header{z-index:6;padding-top:calc(12px + env(safe-area-inset-top))}
+ nav,.open nav,.pc nav,.plain nav{position:fixed;inset:auto 0 0;display:flex;gap:0;height:var(--tabs);padding:0 max(4px,(100vw - 620px)/2) env(safe-area-inset-bottom);overflow:visible;background:var(--deep);border-top:1px solid #ffffff14}
+ nav a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:0;background:none;color:var(--soft);font-size:11.5px;line-height:1.1;-webkit-tap-highlight-color:transparent}
+ nav a:hover{background:none}
+ nav a[aria-current=true]{background:none;color:var(--coral)}
+ nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ nav .short{display:block}
+ nav .long{display:none}
+ #hint{display:none}
+ #spots button::before{display:none}
+ #spots span{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);opacity:1;pointer-events:auto;padding:9px 14px;border-radius:12px;box-shadow:0 3px 12px #12081c80;line-height:1.2}
+ #spots .self span{opacity:0}
+ #steps{position:fixed;left:0;right:0;bottom:calc(var(--tabs) + 4px);z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;transition:opacity .3s}
+ #steps p{width:100%;margin:0;text-align:center;font-size:15px;text-shadow:0 1px 6px #000a;transition:opacity .4s}
+ .seen #steps p{opacity:0}
+ #steps i{width:8px;height:8px;border-radius:50%;background:#fff1df66;transition:background .2s,transform .2s}
+ #steps i.on{background:var(--cream);transform:scale(1.35)}
+ #steps button{display:grid;place-items:center;width:48px;height:44px;padding:0;border:0;background:none}
+ #steps button::before{content:"";width:10px;height:10px;border:solid var(--cream);border-width:2px 0 0 2px;transform:translateX(2px) rotate(-45deg)}
+ #steps button:last-child::before{transform:translateX(-2px) rotate(135deg)}
+ #steps button:disabled{opacity:.25}
+ .open #steps,.pc #steps{opacity:0;pointer-events:none}
+ #panel,#pc{top:auto;left:0;right:0;bottom:var(--tabs);width:auto;height:52%;border-radius:20px 20px 0 0;overscroll-behavior:contain}
+ #panel{padding:0 max(20px,(100vw - 620px)/2) 28px;transform:translateY(calc(100% + var(--tabs)));transition:transform .5s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+ #panel.full{height:calc(100% - var(--tabs) - 68px - env(safe-area-inset-top))}
+ .top{position:sticky;top:0;z-index:1;display:flex;align-items:center;margin:0 -20px 6px;padding:16px 10px 6px 20px;background:var(--plum);cursor:grab}
+ .top::before,#pc .bar::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#ffffff40}
+ .top b{display:block;margin-right:auto;font:600 22px/1.2 Unbounded,sans-serif}
+ #panel h2{display:none}
+ #panel .sec dl{margin-top:4px}
+ #close,#pc .bar .back{position:relative;flex:none;width:44px;height:44px;min-width:44px;margin:0;padding:0;border:0;font-size:0}
+ #close::before,#close::after,#pc .back::before,#pc .back::after{content:"";position:absolute;left:13px;top:21px;width:18px;height:2px;border-radius:1px;background:var(--cream);transform:rotate(45deg)}
+ #close::after,#pc .back::after{transform:rotate(-45deg)}
+ #pc{font-size:15px;opacity:1;transform:translateY(calc(100% + var(--tabs)));transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+ .ready.pc #pc{transform:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s}
+ #pc .bar{position:relative;height:62px;flex:none;padding:10px 10px 0 20px;cursor:grab}
+ #pc .bar b{font-size:17px}
+ #pc .bar time,#pc .dock,#pc .card h3{display:none}
+ #pc .bar button{height:44px;min-width:44px;padding:0;background:none}
+ #pc .desk{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;gap:10px;padding:10px max(10px,(100vw - 620px)/2) 16px}
+ #pc .card{flex:none;gap:8px;padding:10px}
+ #pc .four{grid-template-columns:repeat(4,1fr);flex:none;gap:8px}
+ #pc .four button{height:66px;font-size:14px}
+ #pc .three{grid-template-columns:repeat(3,1fr);gap:8px}
+ #pc .three button,#pc .sw,#pc .play button{height:48px;font-size:14px}
+ #pc .play button{width:52px}
+ #pc .dots{margin:0;padding:2px 4px}
  #pc .card .dots button{width:46px;height:46px}
- #pc .card .party{height:56px}
- #pc canvas{flex:none;height:44px}
+ #pc .card .party{height:52px}
+ #pc canvas{flex:none;height:32px}
  #pc input{height:44px}
  #pc .tune{order:1}
- #pc .light{order:2}
- #pc .bar button{font-size:14px}
- #pc .dock{order:9;flex:none;flex-direction:row}
- #pc .dock a{min-height:68px;background:#1c1430}
+ #pc .light{order:2;display:grid;grid-template-columns:1fr 1fr}
+ #pc .light p{display:none}
+ #pc .light .dots{grid-column:1/-1}
+ #plain .sec{scroll-margin-top:calc(84px + env(safe-area-inset-top))}
+ #plain{padding-top:calc(84px + env(safe-area-inset-top));padding-bottom:calc(var(--tabs) + 40px)}
 }
-@media(max-width:1000px){.pc nav{display:none}}
+@media(max-width:345px){header>b{font-size:12.5px} nav a .short{font-size:10.5px}}
+@media(max-height:620px){#steps p{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -191,7 +242,8 @@ nav a[aria-current=true]{background:var(--cream);color:var(--deep)}
 <div id="stage"></div>
 <div id="spots"></div>
 <p id="hint"><span></span><span class="swipe"></span>.</p>
-<aside id="panel" aria-live="polite"><button id="close" type="button"></button><div class="sec"></div></aside>
+<div id="steps"><p></p><button type="button"></button><i></i><i></i><i></i><button type="button"></button></div>
+<aside id="panel" aria-live="polite"><div class="top"><b></b><button id="close" type="button"><span></span></button></div><div class="sec"></div></aside>
 <section id="pc"></section>
 
 <main id="plain"><div>
@@ -225,6 +277,8 @@ const TEXTS = {
       room: "3D",
       roomHint: "Повернутися до 3D-кімнати",
       close: "Назад до кімнати",
+      tabs: { about: "Про мене", projects: "Проєкти", experience: "Досвід", services: "Навички", bugs: "Баги", contacts: "Контакти" },
+      swipeTall: "Гортайте кімнату вбік", left: "Ліворуч", right: "Праворуч",
       hint: "Натисніть на будь-який предмет",
       swipe: ", кімнату можна рухати вбік",
       lights: "Вмикаю світло в кімнаті…",
@@ -379,6 +433,8 @@ const TEXTS = {
       room: "3D",
       roomHint: "Back to the 3D room",
       close: "Back to the room",
+      tabs: { about: "About", projects: "Projects", experience: "Career", services: "Skills", bugs: "Bugs", contacts: "Contact" },
+      swipeTall: "Swipe to look around", left: "Look left", right: "Look right",
       hint: "Click any object",
       swipe: ", drag sideways to look around",
       lights: "Turning on the lights…",
@@ -533,6 +589,8 @@ const TEXTS = {
       room: "3D",
       roomHint: "Вернуться в 3D-комнату",
       close: "Назад в комнату",
+      tabs: { about: "Обо мне", projects: "Проекты", experience: "Опыт", services: "Навыки", bugs: "Баги", contacts: "Контакты" },
+      swipeTall: "Листайте комнату вбок", left: "Налево", right: "Направо",
       hint: "Нажмите на любой предмет",
       swipe: ", комнату можно двигать вбок",
       lights: "Включаю свет в комнате…",
@@ -677,10 +735,18 @@ let relabel = () => {}; /* комната подставит сюда перер
 const secs = Object.keys(TEXTS.en.sections).map(id => { const el = document.createElement('section'); el.className = 'sec'; el.id = 's-' + id; $('#plain .grid').append(el); return { id, el }; });
 const nav = $('nav'), panel = $('#panel'), body = panel.querySelector('.sec');
 let current = null, pc = false, no3d = false;
+const tall = matchMedia('(max-aspect-ratio:95/100)'); /* экран выше, чем шире: телефон или планшет стоя */
+const ICONS = {
+  about: '<circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-4.600 3.800-7 8-7s7.400 2.400 8 7"/>',
+  projects: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M12 16.500V20M8 20.500h8"/>',
+  experience: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+  services: '<path d="M4 6l1.500 1.500L8 5M4 12.500 5.500 14 8 11.500M4 19l1.500 1.500L8 18M12 6.500h8M12 13h8M12 19.500h8"/>',
+  bugs: '<path d="M7.500 12a4.500 4.500 0 0 1 9 0v3.500a4.500 4.500 0 0 1-9 0zM12 8v12M9 8a3 3 0 0 1 6 0M7.500 14H3M21 14h-4.500M7.500 10.500 4 8M16.500 10.500 20 8M8 17.500 4.500 20M16 17.500l3.500 2.500"/>',
+  contacts: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 7l8.500 6.500L20.500 7"/>' };
 for (const s of secs) {
-  const a = document.createElement('a'); a.href = '#' + s.id; nav.append(a); s.link = a;
+  const a = document.createElement('a'); a.href = '#' + s.id; a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.id]}</svg><span class="long"></span><span class="short"></span>`; nav.append(a); s.link = a;
   const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>';
-  b.onclick = () => go(s.id === 'projects' ? 'pc' : s.id); $('#spots').append(b); s.spot = b;
+  b.onclick = () => go(s.id === 'projects' ? 'pc' : s.id); $('#spots').append(b); s.spot = b; b.classList.toggle('self', s.id === 'projects');
 }
 function go(id) { if (location.hash.slice(1) === id) route(); else location.hash = id; }
 function setPlain(on) { root.toggle('plain', on); const u = TEXTS[lang].ui, m = $('#mode'); m.textContent = on ? u.room : u.text; m.title = on ? u.roomHint : u.textHint; m.setAttribute('aria-label', m.title); }
@@ -690,15 +756,15 @@ function setLang(l, keep) {
   document.documentElement.lang = l; document.title = u.title;
   nav.setAttribute('aria-label', u.nav); $('#lang').setAttribute('aria-label', u.language);
   for (const b of $('#lang').children) b.setAttribute('aria-pressed', b.dataset.lang === l);
-  $('#close').textContent = u.close; $('#plain .lead').textContent = u.lead; $('#plain .face').alt = u.photo;
+  $('#close span').textContent = u.close; $('#steps p').textContent = u.swipeTall; $('#steps button').setAttribute('aria-label', u.left); $('#steps button:last-child').setAttribute('aria-label', u.right); $('#plain .lead').textContent = u.lead; $('#plain .face').alt = u.photo;
   $('#hint').firstChild.textContent = u.hint; $('#hint .swipe').textContent = u.swipe;
   if (!root.contains('ready')) $('#wait span').textContent = u.lights;
   for (const s of secs) {
     const t = sections[s.id];
     s.el.innerHTML = `<h2>${t.name}</h2>${t.intro.map(p => `<p>${p}</p>`).join('')}<dl>${t.items.map(([a, b, more]) => `<dt>${a}</dt><dd>${b}${more ? `<details><summary>${u.report}</summary>${more.map(([k, v]) => `<p><b>${k}</b>${v}</p>`).join('')}</details>` : ''}</dd>`).join('')}</dl>`;
-    s.link.textContent = t.name; s.spot.firstChild.textContent = s.id === 'projects' ? TEXTS[l].pc.spot : t.name; s.spot.setAttribute('aria-label', s.spot.firstChild.textContent);
+    s.link.querySelector('.long').textContent = t.name; s.link.querySelector('.short').textContent = u.tabs[s.id]; s.spot.firstChild.textContent = s.id === 'projects' ? TEXTS[l].pc.spot : t.name; s.spot.setAttribute('aria-label', s.spot.firstChild.textContent);
   }
-  if (current) { const open = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = current.el.innerHTML; body.querySelectorAll('details').forEach((d, i) => { d.open = open[i]; }); }
+  if (current) { $('.top b').textContent = sections[current.id].name; const open = [...body.querySelectorAll('details')].map(d => d.open); body.innerHTML = current.el.innerHTML; body.querySelectorAll('details').forEach((d, i) => { d.open = open[i]; }); }
   setPlain(root.contains('plain')); relabel();
 }
 for (const [l, short, full] of [['uk', 'UA', 'Українська'], ['en', 'EN', 'English'], ['ru', 'RU', 'Русский']]) {
@@ -713,10 +779,20 @@ function route() {
   secs.forEach(x => x.link.setAttribute('aria-current', x === s));
   current = s && !plain ? s : null;
   root.toggle('open', !!current); pc = h === 'pc' && !plain && !no3d; root.toggle('pc', pc);
-  if (current) { body.innerHTML = s.el.innerHTML; panel.scrollTop = 0; }
-  if (s && plain) s.el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  if (current) { body.innerHTML = s.el.innerHTML; $('.top b').textContent = TEXTS[lang].sections[s.id].name; panel.scrollTop = 0; } else panel.classList.remove('full');
+  if (s && plain) s.el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: tall.matches ? 'start' : 'center' });
 }
 $('#close').onclick = () => go('room');
+/* шторку на телефоне тянут за верх: вверх раскрыть, вниз закрыть */
+function drag(el, grip, canGrow) {
+  let y = null, h = 0, dy = 0;
+  grip.addEventListener('pointerdown', e => { if (!tall.matches || e.target.closest('button')) return; y = e.clientY; h = el.offsetHeight; dy = 0; grip.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  grip.addEventListener('pointermove', e => { if (y === null) return; dy = e.clientY - y; if (dy < 0 && canGrow) { el.style.height = Math.min(innerHeight - 130, h - dy) + 'px'; el.style.transform = ''; } else { el.style.height = ''; el.style.transform = `translateY(${Math.max(0, dy)}px)`; } });
+  const end = e => { if (y === null) return; y = null; el.offsetHeight; el.style.transition = el.style.height = el.style.transform = ''; const full = el.classList.contains('full');
+    if (e.type === 'pointercancel') return; if (Math.abs(dy) < 6) { if (canGrow) el.classList.toggle('full'); } else if (dy < -40 && canGrow) el.classList.add('full'); else if (dy > 60) { if (full && dy < 260) el.classList.remove('full'); else go('room'); } };
+  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+}
+drag(panel, $('.top'), true);
 $('#mode').onclick = () => { if (root.contains('plain')) { if (!no3d) { setPlain(false); go('room'); } } else go('text'); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && (current || pc)) go('room'); });
 addEventListener('hashchange', route);
@@ -851,7 +927,8 @@ async function room() {
   /* широкие экраны: стена продолжается за край стола вниз и в стороны (отражение, чтобы шов не был виден) */
   { const walls = []; scene.traverse(o => { if (o.isMesh && o.userData.mat === 'x_wall') walls.push(o); });
     const X0 = -4.6, X1 = 5, Y0 = -.05;
-    for (const o of walls) for (const mx of [null, X0, X1]) for (const down of [false, true]) { if (mx === null && !down) continue; const c = new T.Group(); c.scale.set(mx === null ? 1 : -1, down ? -1 : 1, 1); c.position.set(mx === null ? 0 : 2 * mx, down ? 2 * Y0 : 0, 0); c.add(o.clone()); scene.add(c); }
+    const Y1 = Math.max(...walls.map(o => new T.Box3().setFromObject(o).max.y)) - .01; /* и вверх: на телефоне видно выше потолка */
+    for (const o of walls) for (const mx of [null, X0, X1]) for (const my of [null, Y0, Y1]) { if (mx === null && my === null) continue; const c = new T.Group(); c.scale.set(mx === null ? 1 : -1, my === null ? 1 : -1, 1); c.position.set(mx === null ? 0 : 2 * mx, my === null ? 0 : 2 * my, 0); c.add(o.clone()); scene.add(c); }
     const dim = paint(8, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(14,6,22,0)'); q.addColorStop(.12, 'rgba(14,6,22,.35)'); q.addColorStop(.5, 'rgba(14,6,22,.8)'); q.addColorStop(1, 'rgba(14,6,22,.92)'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
     add(scene, new T.PlaneGeometry(28, 2), flat(dim, { transparent: true, depthWrite: false }), .2, -.95, -1.14);
   }
@@ -1065,6 +1142,7 @@ async function room() {
     const p = q('[data-a=play]'); p.innerHTML = svg(S.playing ? 'pause' : 'play'); p.setAttribute('aria-label', S.playing ? t.pause : t.play); q('[data-a=next]').setAttribute('aria-label', t.next); q('input').setAttribute('aria-label', t.volume); q('.now').textContent = t.tracks[S.track];
     const m = q('[data-a=quiet]'); m.innerHTML = svg(S.quiet ? 'mute' : 'loud'); m.setAttribute('aria-label', S.quiet ? t.unmute : t.mute); m.title = m.getAttribute('aria-label'); const y = q('.party'); y.textContent = S.party ? t.stop : t.party; y.setAttribute('aria-pressed', S.party);
   };
+  drag(pcEl, q('.bar'), false);
   const paper = relabel; relabel = () => { paper(); labels(); }; labels();
   let before = null; const tune = () => { const b = sound(); if (b) S.playing ? b.play(S.track) : b.stop(); };
   const party = on => { if (on === S.party) return; if (on) { before = { garland: S.garland, neon: S.neon, lamp: S.lamp, time: S.time, playing: S.playing, track: S.track }; Object.assign(S, { party: true, garland: 'rainbow', neon: true, lamp: false, time: 'night', playing: true, track: 2 }); } else Object.assign(S, before, { party: false }); tune(); };
@@ -1125,18 +1203,24 @@ async function room() {
   /* ---------- Камера ---------- */
   const tan = Math.tan(T.MathUtils.degToRad(18)), ids = secs.map(s => s.id), list = ids.map(i => things[i]);
   const pos = new T.Vector3(), tgt = new T.Vector3(), wp = new T.Vector3(), wt = new T.Vector3(), v = new T.Vector3();
+  /* стоячий экран: три остановки, на каждой предметы видны целиком */
+  const STOPS = [-1.84, .35, 1.84], dots = [...$('#steps').querySelectorAll('i')], [back, forth] = $('#steps').querySelectorAll('button'); let stop = 1, intro = 0;
+  const halt = i => { stop = T.MathUtils.clamp(i, 0, 2); pan = STOPS[stop]; dots.forEach((d, k) => d.classList.toggle('on', k === stop)); back.disabled = stop === 0; forth.disabled = stop === 2; };
+  const seen = () => root.add('seen'); back.onclick = () => { seen(); intro = 0; halt(stop - 1); }; forth.onclick = () => { seen(); intro = 0; halt(stop + 1); };
+  Object.entries({ about: [0, -.03, .3], experience: [0, -.55, .1], bugs: [0, -.06, .42], services: [0, -.04, .3], contacts: [.02, -.04, .3] }).forEach(([id, p]) => { things[id].b = things[id].g.localToWorld(new T.Vector3(...p)); });
   let W = 1, H = 1, pan = 0, panMax = 0, ox = 0, oy = 0, mx = 0, my = 0, sx = 0, sy = 0, first = true;
-  function size() { W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); const D = T.MathUtils.clamp(5.1 / (2 * tan * W / H), 4.25, 5.7); size.D = D; panMax = Math.max(0, (5.2 - 2 * tan * D * W / H) / 2); pan = T.MathUtils.clamp(pan, -panMax, panMax); }
+  function size() { W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; gl.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); if (tall.matches) { size.w = Math.max(2.02, 3.5 * W / H); size.D = size.w / (2 * tan * W / H); if (!size.tall) halt(stop); size.tall = true; return; } if (size.tall) { size.tall = false; pan = 0; } const D = T.MathUtils.clamp(5.1 / (2 * tan * W / H), 4.25, 5.7); size.D = D; panMax = Math.max(0, (5.2 - 2 * tan * D * W / H) / 2); pan = T.MathUtils.clamp(pan, -panMax, panMax); }
   addEventListener('resize', size); size();
-  const share = () => Math.min(.94, Math.max(.55, 760 / W), H * .7 / (W * .77 / 1.66)) * (1 - .2 * L.party);
+  const share = () => Math.min(.94, Math.max(.55, 760 / W), H * (H < 500 ? .9 : .7) / (W * .77 / 1.66)) * (1 - .2 * L.party);
   function aim() {
     if (current) {
-      const o = things[current.id], low = W <= 700, pw = low ? 0 : panel.offsetWidth, ph = low ? panel.offsetHeight : 0, top = 60;
+      const o = things[current.id], low = tall.matches, pw = low ? 0 : panel.offsetWidth, ph = low ? Math.min(panel.offsetHeight, H * .52) + nav.offsetHeight : 0, top = low ? 64 : 60;
       const d = Math.max(o.size[1] * H / (H - ph - top), o.size[0] * H / (W - pw)) / (2 * tan) * 1.22 + o.size[2] / 2;
       wt.copy(o.c); wp.copy(o.c).addScaledVector(o.dir, d); return [pw / 2, ph / 2 - top / 2];
     }
-    if (pc && W > 700) { const wide = 1.66 / share(), d = wide / (2 * tan * W / H), up = .73 - 2 * tan * d * (.01 - .03 * L.party); wt.set(.35, up, -.5); wp.set(.35, up, d - .5); return [0, 0]; }
-    if (pc) { const ph = H * .58, d = Math.max(2.05 * H / (H - ph - 60), 2.5 * H / W) / (2 * tan); wt.set(.95, .9, -1); wp.set(.95, .98, d - 1); return [0, ph / 2 - 30]; }
+    if (pc && !tall.matches) { const wide = 1.66 / share(), d = wide / (2 * tan * W / H), up = .73 - 2 * tan * d * (.01 - .03 * L.party); wt.set(.35, up, -.5); wp.set(.35, up, d - .5); return [0, 0]; }
+    if (pc) { const ph = H * .52 + nav.offsetHeight, d = Math.max(2.5 * H / (H - ph - 64), 3.05 * H / W) / (2 * tan); wt.set(.9, 1.3, -.7); wp.set(.9, 1.36, d - .7); return [0, ph / 2 - 32]; }
+    if (tall.matches) { wp.set(pan, 1.3, size.D); wt.set(pan, .9, 0); return [0, 0]; }
     wp.set(.1 + pan, 1.3, size.D); wt.set(.1 + pan, .86, 0); return [0, 0];
   }
 
@@ -1144,9 +1228,12 @@ async function room() {
   const ray = new T.Raycaster(), m2 = new T.Vector2(); let hover = null, down = null, moved = false;
   const pick = e => { m2.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(m2, cam); const h = ray.intersectObjects(list.map(o => o.hit), false)[0]; return h ? h.object.userData.id : null; };
   const el = gl.domElement;
-  el.addEventListener('pointerdown', e => { down = { x: e.clientX, p: pan }; moved = false; });
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } if (down) { const dx = e.clientX - down.x; if (Math.abs(dx) > 6) moved = true; if (!current && !pc && panMax) pan = T.MathUtils.clamp(down.p - dx / W * 2 * tan * size.D * W / H, -panMax, panMax); } });
-  addEventListener('pointerup', () => { down = null; }); addEventListener('pointercancel', () => { down = null; });
+  const grab = e => { down = { x: e.clientX, p: pan }; moved = false; intro = 0; }; el.addEventListener('pointerdown', grab); $('#spots').addEventListener('pointerdown', grab);
+  $('#spots').addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } if (down) { const dx = e.clientX - down.x; down.d = dx; if (Math.abs(dx) > 6) moved = true; if (tall.matches) { if (!current && !pc) pan = T.MathUtils.clamp(down.p - dx / W * size.w, STOPS[0] - .3, STOPS[2] + .3); } else if (!current && !pc && panMax) pan = T.MathUtils.clamp(down.p - dx / W * 2 * tan * size.D * W / H, -panMax, panMax); } });
+  const drop = e => { const d = down && down.d || 0; down = null; if (!tall.matches || pc) return; const s = Math.abs(d) < 40 ? 0 : d < 0 ? 1 : -1;
+    if (current) { if (s && e.type === 'pointerup') { const i = secs.indexOf(current) + s; if (secs[i]) go(secs[i].id); } } else { if (s) seen(); halt(stop + s); } };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   el.addEventListener('pointermove', e => { hover = !current && !pc && e.pointerType === 'mouse' ? pick(e) : null; el.style.cursor = hover ? 'pointer' : ''; });
   el.addEventListener('pointerleave', () => { hover = null; });
   el.addEventListener('click', e => { if (moved) return; if (current || pc) return go('room'); const id = pick(e); if (id) go(id === 'projects' ? 'pc' : id); });
@@ -1156,7 +1243,8 @@ async function room() {
   function frame(now) {
     const dt = Math.min(.2, (now - last) / 1000); last = now;
     if (root.contains('plain')) return;
-    const [ax, ay] = aim(), k = first || still ? 1 : 1 - Math.exp(-dt * 4.2);
+    const [ax, ay] = aim(); if (first && tall.matches && !current && !pc && !still) { pos.copy(wp).setX(STOPS[0]); tgt.copy(wt).setX(STOPS[0]); intro = 3; first = false; } if (intro > 0) intro -= dt;
+    const k = first || still ? 1 : 1 - Math.exp(-dt * (down && down.d ? 16 : intro > 0 ? 1.7 : 4.2)); if (tall.matches) { mx = Math.sin(time * .5) * .6; my = Math.sin(time * .37) * .5; }
     pos.lerp(wp, k); tgt.lerp(wt, k); ox += (ax - ox) * k; oy += (ay - oy) * k; first = false;
     if (!still) { const a = current ? .25 : pc ? .2 : 1; sx += (mx * a - sx) * .05; sy += (my * a - sy) * .05; }
     cam.position.set(pos.x + sx * .16, pos.y - sy * .07, pos.z); cam.lookAt(tgt); cam.setViewOffset(W, H, ox, oy, W, H);
@@ -1170,9 +1258,9 @@ async function room() {
     }
     secs.forEach(s => {
       const o = things[s.id], on = hover === s.id; o.k += ((on ? 1.035 : 1) - o.k) * .2; o.g.scale.setScalar(o.k); s.spot.classList.toggle('on', on);
-      v.copy(o.a).project(cam); s.spot.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`;
+      v.copy(tall.matches && o.b || o.a).project(cam); const half = tall.matches ? s.spot.firstChild.offsetWidth / 2 + 8 : -1e4; s.spot.style.transform = `translate(${T.MathUtils.clamp((v.x + 1) / 2 * W, half, W - half).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; s.spot.style.visibility = tall.matches && Math.abs(v.x) > .86 ? 'hidden' : '';
     });
-    live(dt); if (pc && W > 700) screenFit(W, H, share()); else if (W <= 700) screenFree();
+    live(dt); if (tall.matches) screenFree(); else if (pc) screenFit(W, H, share());
     behindGlass(); gl.render(scene, cam);
   }
   frame(performance.now());
