@@ -844,6 +844,14 @@ async function room() {
     for (const o of ms) { const key = p + o.material.name; if (!cache.has(key)) cache.set(key, make(o.material, t)); const h = holder(o.parent); o.userData.mat = o.material.name; o.material = cache.get(key); if (o.material.blending === T.AdditiveBlending) o.renderOrder = 3; h.add(o); }
   }
 
+  /* широкие экраны: стена продолжается за край стола вниз и в стороны (отражение, чтобы шов не был виден) */
+  { const walls = []; scene.traverse(o => { if (o.isMesh && o.userData.mat === 'x_wall') walls.push(o); });
+    const X0 = -4.6, X1 = 5, Y0 = -.05;
+    for (const o of walls) for (const mx of [null, X0, X1]) for (const down of [false, true]) { if (mx === null && !down) continue; const c = new T.Group(); c.scale.set(mx === null ? 1 : -1, down ? -1 : 1, 1); c.position.set(mx === null ? 0 : 2 * mx, down ? 2 * Y0 : 0, 0); c.add(o.clone()); scene.add(c); }
+    const dim = paint(8, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(14,6,22,0)'); q.addColorStop(.12, 'rgba(14,6,22,.35)'); q.addColorStop(.5, 'rgba(14,6,22,.8)'); q.addColorStop(1, 'rgba(14,6,22,.92)'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
+    add(scene, new T.PlaneGeometry(28, 2), flat(dim, { transparent: true, depthWrite: false }), .2, -.95, -1.14);
+  }
+
   /* небо, город, снег */
   const Z = -1.15, WL = -.98, WT = 2.55;
   seed = 7; for (let i = 0; i < 3120; i++) rnd(); /* тот же город, что и в первом наброске */
