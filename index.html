@@ -728,7 +728,7 @@ try { await room(); } catch (e) { console.error(e); no3d = true; setPlain(true);
 
 async function room() {
   const T = await import('three');
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')]);
   const fonts = Promise.race([Promise.all(['600 40px Unbounded', '500 30px "Golos Text"', '600 30px "Golos Text"'].map(f => document.fonts.load(f, 'Name Имя їґ'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
   /* файлы комнаты: модели (.glb) и запечённый свет (.webp), сделаны в Blender */
@@ -742,15 +742,19 @@ async function room() {
     for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); n += value.length; got += value.length; note.textContent = `${TEXTS[lang].ui.loading} ${(got / 1048576).toFixed(1)} ${TEXTS[lang].ui.mb}`; }
     const all = new Uint8Array(n); let o = 0; for (const c of out) { all.set(c, o); o += c.length; } return unzip(all);
   }
+  /* на сайте картинки в AVIF, телефонам файлы поменьше; если браузер AVIF не умеет, берём .webp (см. compress.mjs) */
+  const SMALL = true, phoneSized = Math.min(screen.width, screen.height) < 700;
+  const shot = async (file, type) => { const url = URL.createObjectURL(new Blob([await bytes(file)], { type })), im = new Image(); im.src = url; try { await im.decode(); return im; } finally { URL.revokeObjectURL(url); } };
+  const avif = SMALL && new Promise(r => { const im = new Image(); im.onload = () => r(im.width > 0); im.onerror = () => r(false); im.src = 'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAABsAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAgAAAAIAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAjbWRhdBIACgg4CL9pAQ0GkDINHYJixOAAFgAEkDWWgA=='; });
   async function picture(name) {
-    const url = URL.createObjectURL(new Blob([await bytes(`room/${name}.webp`)], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode();
-    let src = im; if (Math.min(screen.width, screen.height) < 700 && im.width > 1100) { src = document.createElement('canvas'); src.width = im.width * .6 | 0; src.height = im.height * .6 | 0; src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); } /* телефонам хватает текстур поменьше */
-    URL.revokeObjectURL(url); const t = new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t;
+    const im = PARTS.includes(name) && await avif ? await shot(`room/${name}${phoneSized ? '-s' : ''}.avif`, 'image/avif').catch(() => shot(`room/${name}.webp`, 'image/webp')) : await shot(`room/${name}.webp`, 'image/webp');
+    let src = im; if (phoneSized && (im.width > 2500 || im.width === 2048)) { src = document.createElement('canvas'); src.width = im.width * .6 | 0; src.height = im.height * .6 | 0; src.getContext('2d').drawImage(im, 0, 0, src.width, src.height); } /* телефонам хватает текстур поменьше */
+    const t = new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t;
   }
-  const portrait = async () => { const url = URL.createObjectURL(new Blob([await bytes('room/photo.webp')], { type: 'image/webp' })), im = new Image(); im.src = url; await im.decode(); URL.revokeObjectURL(url); return im; };
-  const gltf = new GLTFLoader();
+  const portrait = () => shot('room/photo.webp', 'image/webp');
+  const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/gltf/').preload(), gltf = new GLTFLoader().setDRACOLoader(draco);
   const [face, env, ...loaded] = await Promise.all([portrait(), picture('env'), ...PARTS.map(async p => { const [m, t] = await Promise.all([bytes(`room/${p}.glb`), picture(p)]); t.flipY = false; t.anisotropy = 8; return { p, t, scene: (await gltf.parseAsync(m.buffer, '')).scene }; })]);
-  await fonts;
+  draco.dispose(); await fonts;
 
   const stage = $('#stage');
   const gl = new T.WebGLRenderer({ antialias: true });
