@@ -1033,7 +1033,7 @@ async function room() {
   /* уточка: отделяем от остальных предметов, чтобы могла танцевать */
   const duck = new T.Group(); duck.position.set(1, 0, -.05); scene.add(duck);
   G.static.updateMatrixWorld(true);
-  for (const o of [...G.static.children]) { if (!o.isMesh || !/^x_(duck|beak|black)$/.test(o.userData.mat || '')) continue;
+  for (const o of [...G.static.children]) { if (!o.isMesh || !/^x_(duck|beak|black|ivory)$/.test(o.userData.mat || '')) continue;
     const s = o.geometry, p = s.attributes.position, ix = s.index, a = [], b = []; for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], x = (p.getX(t[0]) + p.getX(t[1]) + p.getX(t[2])) / 3, y = p.getY(t[0]), z = (p.getZ(t[0]) + p.getZ(t[1]) + p.getZ(t[2])) / 3; (Math.abs(x - 1) < .17 && Math.abs(z + .05) < .17 && y < .4 ? a : b).push(...t); }
     if (!a.length) continue; const d = s.clone(); d.setIndex(a); const m = new T.Mesh(d, o.material); m.position.set(-1, 0, .05); duck.add(m); if (b.length) s.setIndex(b); else o.removeFromParent(); }
 
