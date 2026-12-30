@@ -1106,7 +1106,7 @@ async function room() {
     const slow = still ? 0 : lt; cA.setRGB(0, 0, 0);
     bulbs.forEach((b, i) => { if (S.garland === 'rainbow') cB.setHSL((i / 21 + slow * (S.party ? .22 : .05)) % 1, 1, .6); else cB.set(COLORS[S.garland]); b.material.color.lerp(cB, k * 1.6); lits[i].color.copy(b.material.color).lerp(cW, .55); cA.add(b.material.color); const pulse = beat < 0 || still ? .62 + Math.sin(slow * 1.3 + i * 1.9) * .2 : .4 + .55 * Math.exp(-((beat + (i % 2) * .5) % 1) * 3); b.material.opacity = pulse; });
     cA.multiplyScalar(1 / bulbs.length); U.uGar.value.copy(cA).multiplyScalar(S.garland === 'warm' ? dark * .55 : .6 + hit * .25);
-    if (S.party) cB.setHSL((slow * .09) % 1, 1, .58); else cB.set('#b04bff'); halo.material.color.lerp(cB, k * 1.6); strip.color.copy(halo.material.color).lerp(cW, .12).multiplyScalar(L.neon); halo.material.opacity = L.neon * (.62 + hit * .2); U.uNeo.value.copy(halo.material.color).multiplyScalar(L.neon * (1 + hit * .35));
+    if (S.party) cB.setHSL((slow * .09) % 1, 1, .58); else cB.set('#b04bff'); halo.material.color.lerp(cB, k * 1.6); strip.color.copy(halo.material.color).lerp(cW, .12).multiplyScalar(L.neon); strip.visible = L.neon > .02; halo.material.opacity = L.neon * (.62 + hit * .2); U.uNeo.value.copy(halo.material.color).multiplyScalar(L.neon * (1 + hit * .35));
     U.uFlash.value = L.flash * 1.1;
     /* вечеринка */
     L.ball = mix(L.ball, S.party ? 1 : 0, 1 - Math.exp(-dt * 1.6)); ball.visible = L.ball > .01; ball.position.y = mix(3.4, 1.42, L.ball); orb.rotation.y = slow * .7; orbU.uSpin.value = slow; orbU.uHue.value.copy(halo.material.color); U.uBall.value.copy(ball.position); U.uParty.value = L.party * L.ball * (.85 + hit * .3); U.uSpin.value = slow * .35;
